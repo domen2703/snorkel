@@ -3,7 +3,8 @@
    Glass over footage. The reef sequence is the only background on the site;
    every surface above it is near-clear glass doing its work through blur.
 
-   Type: Manrope throughout — one sans family, hierarchy from weight and size.
+   Type: Inter Tight for display, Inter for text. One neo-grotesque, two
+   optical cuts — the tighter face only where the type gets large.
    ========================================================================== */
 
 :root {
@@ -25,9 +26,9 @@
   --edge-hover: rgba(255, 255, 255, 0.34);
 
   /* Bigger surfaces read thicker: more blur, deeper shadow. */
-  --blur-lg: blur(48px) saturate(190%) brightness(0.84);
-  --blur-sm: blur(30px) saturate(180%) brightness(0.88);
-  --blur-light: blur(30px) saturate(150%); /* under the light button */
+  --blur-lg: blur(16px) saturate(135%) brightness(0.88);
+  --blur-sm: blur(12px) saturate(130%) brightness(0.9);
+  --blur-light: blur(12px) saturate(130%); /* under the light button */
 
   --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --sheen-hover: inset 0 1px 0 rgba(255, 255, 255, 0.3),
@@ -58,8 +59,10 @@
   --step-3: clamp(2.2rem, 1.6rem + 2.7vw, 3.8rem);
   --step-4: clamp(2.9rem, 1.6rem + 5.6vw, 6.2rem);
 
-  --sans: "Manrope", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+  --sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
+  /* Tighter optical cut of the same neo-grotesque, for display sizes only. */
+  --display: "Inter Tight", "Inter", ui-sans-serif, -apple-system, sans-serif;
 }
 
 *,
@@ -150,9 +153,11 @@ svg {
    The descendant halves exclude buttons, which carry their own colour, and
    are written with :not(...) rather than `*` so they outrank the single-class
    rules (.lede, .eyebrow) that would otherwise win on source order. */
-.hero__copy,
-.hero__copy :not(.btn, .btn *),
-.hero__cue,
+.hero__intro,
+.hero__intro :not(.btn, .btn *),
+.hero__lead,
+.hero__lead :not(.btn, .btn *),
+.hero__note,
 .page-head,
 .page-head :not(.btn, .btn *),
 .section-head,
@@ -178,10 +183,10 @@ svg {
   transform: none;
 }
 
-/* The hero arrives on load rather than on scroll, so it starts lower and
-   settles a beat slower. */
-.hero__copy > [data-reveal] {
-  transform: translateY(30px);
+/* The hero arrives on load rather than on scroll, so it starts lower. */
+.hero__lead > [data-reveal],
+.hero__intro > [data-reveal] {
+  transform: translateY(28px);
 }
 
 /* ============================================================ the stage */
@@ -291,10 +296,11 @@ svg {
 }
 
 .section-title {
+  font-family: var(--display);
   font-size: var(--step-3);
   font-weight: 500;
   line-height: 1.03;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.026em;
   text-wrap: balance;
 }
 
@@ -515,6 +521,7 @@ svg {
 }
 
 .card__title {
+  font-family: var(--display);
   font-size: var(--step-2);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -624,9 +631,10 @@ svg {
 }
 
 .stat__num {
+  font-family: var(--display);
   font-size: var(--step-2);
   font-weight: 500;
-  letter-spacing: -0.026em;
+  letter-spacing: -0.028em;
   line-height: 1.02;
   font-variant-numeric: tabular-nums;
 }
@@ -876,15 +884,20 @@ tbody tr:last-child > * {
 .site-footer {
   position: relative;
   z-index: 1;
-  padding-bottom: clamp(24px, 3vw, 40px);
+  padding-bottom: clamp(20px, 2.4vw, 34px);
 }
 
-/* Sits on the same grid as every section above it, so its edges and its
-   text both line up with the cards further up the page. */
+/* Half a viewport tall, one statement, and the wordmark running off the
+   bottom edge — the card clips it, which is what makes it read as a mark
+   rather than a heading. */
 .footer-card {
-  /* Horizontal padding matches .card exactly so footer copy sits on the same
-     inner edge as the card copy above it; the extra room goes vertical. */
-  padding: clamp(32px, 3.6vw, 52px) clamp(24px, 2.4vw, 34px);
+  position: relative;
+  overflow: hidden;
+  min-height: 50vh;
+  display: grid;
+  grid-template-rows: 1fr auto auto auto;
+  gap: clamp(14px, 1.6vw, 22px);
+  padding: clamp(24px, 2.8vw, 38px) clamp(24px, 2.4vw, 34px) 0;
   border-radius: var(--r-card);
   background: var(--glass);
   backdrop-filter: var(--blur-lg);
@@ -894,173 +907,188 @@ tbody tr:last-child > * {
   box-shadow: var(--shadow-card), var(--sheen);
 }
 
-.footer-cta {
+.footer-lead {
+  align-self: center;
   display: grid;
-  gap: 24px;
-  padding-bottom: clamp(30px, 3.6vw, 44px);
-  margin-bottom: clamp(30px, 3.6vw, 44px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+  justify-items: center;
+  gap: 15px;
+  text-align: center;
 }
 
-@media (min-width: 820px) {
-  .footer-cta {
-    grid-template-columns: 1.5fr auto;
-    align-items: center;
-    gap: 48px;
-  }
-}
-
-.footer-cta h2 {
-  font-size: var(--step-2);
-  font-weight: 500;
-  letter-spacing: -0.021em;
-  line-height: 1.06;
+.footer-headline {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3.1vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  max-width: 20ch;
   text-wrap: balance;
+  color: #fff;
 }
 
-.footer-cta p {
+.footer-sub {
   color: var(--fg-soft);
-  margin-top: 10px;
-  max-width: 52ch;
+  max-width: 44ch;
+  text-wrap: pretty;
 }
 
-.footer-grid {
-  display: grid;
-  gap: 32px;
-}
-
-@media (min-width: 720px) {
-  .footer-grid {
-    grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
-    gap: clamp(24px, 3.5vw, 56px);
-  }
-}
-
-.footer-col {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-}
-
-.footer-col h3 {
-  font-size: var(--step--1);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 0.8rem;
   color: var(--fg-muted);
+  white-space: nowrap;
 }
 
-.footer-list {
-  display: grid;
-  gap: 9px;
-  font-size: 0.94rem;
+.footer-meta__rule {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px clamp(16px, 3vw, 40px);
+  font-size: 0.92rem;
   color: var(--fg-soft);
 }
 
-.footer-list a {
+.footer-nav a {
   transition: color var(--dur) var(--ease);
 }
 
-.footer-list a:hover {
-  color: var(--fg);
+.footer-nav a:hover {
+  color: #fff;
 }
 
-.footer-brand p {
-  color: var(--fg-muted);
-  max-width: 32ch;
-  font-size: 0.92rem;
-}
-
-.footer-bottom {
-  margin-top: clamp(30px, 3.6vw, 44px);
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.13);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 28px;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  color: var(--fg-dim);
+/* Spans the card edge to edge and is cropped by the card's own overflow.
+   The negative inline margins cancel the card padding; the negative bottom
+   margin is what pulls the baseline past the edge. */
+.footer-wordmark {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: min(14.4vw, 11.9rem);
+  line-height: 0.62;
+  letter-spacing: -0.045em;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+  margin-inline: calc(clamp(24px, 2.4vw, 34px) * -1);
+  margin-bottom: -0.13em;
+  user-select: none;
 }
 
 /* ================================================================== hero */
 
+/* Reference layout: label and chips top-left, a compact fact card top-right,
+   the headline and its action bottom-left, supporting copy bottom-right. */
 .hero {
   min-height: 100svh;
   display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: center;
-  padding-block: calc(var(--header-h) + 20px) 32px;
+  grid-template-rows: auto 1fr auto;
+  gap: 28px;
+  padding-block: calc(var(--header-h) + 28px) clamp(28px, 4vh, 48px);
 }
 
-/* Hero and page-head copy sits on bare footage with no card behind it, so
-   it carries its own shadow — the scrim alone cannot cover a sunlit sky. */
-.hero__copy {
-  align-self: center;
-  text-align: center;
+.hero__top {
   display: grid;
-  justify-items: center;
   gap: 24px;
-  text-shadow: 0 1px 26px rgba(0, 0, 0, 0.62);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .hero__top {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.hero__intro {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  align-content: start;
+}
+
+.hero__aside {
+  width: min(320px, 100%);
+  justify-self: start;
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .hero__aside {
+    justify-self: end;
+  }
+}
+
+.hero__bottom {
+  display: grid;
+  gap: 28px;
+  align-items: end;
+}
+
+@media (min-width: 900px) {
+  .hero__bottom {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+  }
+}
+
+.hero__lead {
+  display: grid;
+  justify-items: start;
+  gap: clamp(22px, 3vh, 34px);
+  text-shadow: 0 1px 26px rgba(0, 0, 0, 0.55);
 }
 
 .hero__title {
+  font-family: var(--display);
   font-size: min(var(--step-4), 13vh);
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.028em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
   text-wrap: balance;
-  max-width: 17ch;
+  max-width: 15ch;
 }
 
-/* Two-tone headline without dropping opacity: the second clause carries the
-   contrast in weight instead, so all of it stays pure white. */
 .hero__title span {
   font-weight: 200;
 }
 
-/* No card behind this copy and no tint allowed, so the weight carries the
-   legibility that opacity and a surface would otherwise provide. */
-.hero__copy .lede,
-.page-head .lede {
-  text-align: center;
-  max-width: 50ch;
-  font-weight: 400;
+.hero__note {
+  color: #fff;
+  max-width: 40ch;
+  text-wrap: pretty;
+  text-shadow: 0 1px 22px rgba(0, 0, 0, 0.55);
 }
 
-.hero__cue {
-  justify-self: center;
-  font-size: var(--step--1);
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #fff; /* no card behind it — full opacity white */
-  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.6);
+@media (min-width: 900px) {
+  .hero__note {
+    padding-bottom: 6px; /* optical: sits on the button's baseline, not its box */
+  }
 }
 
-/* Page headers on the inner pages — shorter than the home hero. */
+/* Page headers on the inner pages, same alignment language as the hero. */
 .page-head {
-  padding-block: calc(var(--header-h) + clamp(40px, 8vw, 96px))
+  padding-block: calc(var(--header-h) + clamp(40px, 8vw, 110px))
     clamp(28px, 4vw, 56px);
   display: grid;
   gap: 20px;
-  justify-items: center;
-  text-align: center;
-  text-shadow: 0 1px 26px rgba(0, 0, 0, 0.62);
+  justify-items: start;
+  text-shadow: 0 1px 26px rgba(0, 0, 0, 0.6);
 }
 
 .page-head__title {
+  font-family: var(--display);
   font-size: var(--step-3);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.026em;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.028em;
   text-wrap: balance;
-  max-width: 20ch;
-}
-
-.page-head .lede {
-  text-align: center;
+  max-width: 17ch;
 }
 
 /* ========================================================== adaptivity */
@@ -1114,34 +1142,45 @@ tbody tr:last-child > * {
     font-size: 0.84rem;
   }
 
-  /* The hero has to hold headline, lede, two actions and the scroll cue on
-     one short screen. Cap the headline by width as well as height so it
-     settles at four lines instead of five, and give the actions one shared
-     full-bleed width — two auto-width buttons wrapping onto separate rows at
-     149px and 176px was the ragged edge in the layout. */
+  /* The card clips its overflow so the wordmark can run off the bottom edge,
+     which means these rows must wrap rather than run wide — otherwise the
+     clip silently eats the end of the address and the phone number. */
+  .footer-meta {
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    gap: 4px 14px;
+  }
+
+  .footer-meta__rule {
+    display: none;
+  }
+
+  .footer-nav {
+    justify-content: center;
+    text-align: center;
+    gap: 8px 18px;
+  }
+
+  /* One column, and the action goes full width rather than sitting at an
+     arbitrary intrinsic width next to nothing. */
+  .hero {
+    gap: 22px;
+  }
+
   .hero__title {
-    font-size: min(var(--step-4), 13vh, 10.6vw);
+    font-size: min(var(--step-4), 13vh, 11.4vw);
   }
 
-  .hero__copy {
-    gap: 20px;
-  }
-
-  .hero__copy .lede {
-    font-size: 1rem;
-    max-width: 34ch;
-  }
-
-  .hero__copy .btn-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+  .hero__aside {
     width: 100%;
-    max-width: 21rem;
   }
 
-  .hero__copy .btn {
+  .hero__lead .btn,
+  .hero__lead .btn-row {
     width: 100%;
+    max-width: 22rem;
   }
 }
 
@@ -1151,7 +1190,8 @@ tbody tr:last-child > * {
     padding-block: calc(var(--header-h) + 10px) 20px;
   }
 
-  .hero__copy .lede {
+  .hero__note,
+  .hero__aside {
     display: none;
   }
 }

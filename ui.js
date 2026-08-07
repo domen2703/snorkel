@@ -12,10 +12,18 @@
   /* Groups of siblings that should arrive in sequence. Each entry is a
      container selector and the children inside it that get staggered. */
   var GROUPS = [
-    [".hero__copy", ":scope > *"],
+    /* Document order gives the cascade: label, chips, fact card, headline,
+       action, then the supporting note. */
+    [
+      ".hero",
+      ":scope > .hero__top .hero__intro > *," +
+        ":scope > .hero__top > .hero__aside," +
+        ":scope > .hero__bottom > .hero__lead > *," +
+        ":scope > .hero__bottom > .hero__note"
+    ],
     [".page-head", ":scope > *"],
     [".section", ":scope > .section-head, :scope > .card-grid > *, :scope > .card"],
-    [".footer-card", ":scope > .footer-cta, :scope > .footer-grid > *"]
+    [".footer-card", ":scope > *"]
   ];
 
   var STAGGER = 90; // ms between siblings

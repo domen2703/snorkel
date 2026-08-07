@@ -31,8 +31,6 @@
   var stage = document.querySelector(".stage");
   var video = document.getElementById("stage-video");
   var canvas = document.getElementById("stage-canvas");
-  var heroCopy = document.getElementById("hero-copy");
-  var heroCue = document.getElementById("hero-cue");
 
   if (!stage || !canvas) return;
 
@@ -180,17 +178,6 @@
       }
     }
 
-    /* Hero copy clears out over the first screenful so the reef is
-       unobstructed. Tied to scroll distance, not to a timed animation. */
-    var vh = window.innerHeight || 1;
-    if (heroCopy) {
-      var fade = clamp(1 - y / (vh * 0.55), 0, 1);
-      heroCopy.style.opacity = fade;
-      heroCopy.style.visibility = fade === 0 ? "hidden" : "visible";
-    }
-    if (heroCue) {
-      heroCue.style.opacity = clamp(1 - y / (vh * 0.2), 0, 1);
-    }
   }
 
   /* Coalesce scroll bursts into one paint per frame. */
