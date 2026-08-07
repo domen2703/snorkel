@@ -5,48 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact — Snorkel Explore, West Bay Beach, Roatán</title>
 <meta name="description" content="Book a guided snorkel on the Roatán reef. Find us at Beach Access 3, West Bay Beach, open daily 07:00–18:00.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="preload" as="image" href="media/phone/frames/ezgif-frame-001.jpg" media="(orientation: portrait) and (max-width: 900px)">
+<link rel="preload" as="image" href="media/frames/ezgif-frame-001.jpg" media="(orientation: landscape), (min-width: 901px)">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
+<div class="stage" aria-hidden="true">
+  <video class="stage__video" id="stage-video"
+         autoplay muted loop playsinline preload="auto">
+    <source src="media/phone/hero.mp4" media="(orientation: portrait) and (max-width: 900px)" type="video/mp4">
+    <source src="media/hero.mp4" type="video/mp4">
+  </video>
+  <canvas class="stage__canvas" id="stage-canvas"></canvas>
+  <div class="stage__scrim"></div>
+</div>
+
 <header class="site-header">
-  <div class="wrap site-header__inner">
-    <a class="brand" href="index.html">
-      Snorkel Explore
-      <span class="brand__mark">RTB</span>
-    </a>
-    <nav class="nav" aria-label="Primary">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html">Snorkel Explore</a>
+    <nav class="nav-pill" aria-label="Primary">
       <a href="index.html">Home</a>
+      <span class="dot" aria-hidden="true"></span>
       <a href="tours.html">Tours</a>
+      <span class="dot" aria-hidden="true"></span>
       <a href="contact.html" aria-current="page">Contact</a>
     </nav>
+    <div class="header-aside">
+      <a class="btn btn--glass btn--sm" href="tel:+50497550118">Call the desk</a>
+    </div>
   </div>
 </header>
 
+<div class="page">
 <main id="main">
 
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero__grid">
-        <div>
-          <p class="eyebrow">Beach Access 3 · West Bay</p>
-          <h1 class="hero__title">Tell us your dates. <span>We'll tell you the water.</span></h1>
-        </div>
-        <div class="hero__aside">
-          <p class="lede">The desk is a blue shack at the south end of the beach, past the last hotel. If we're not behind it we're in the water — leave your name on the board and we'll find you.</p>
-          <p>Written enquiries answered within one working day, usually much faster.</p>
-        </div>
-      </div>
-    </div>
+  <section class="page-head wrap">
+    <p class="eyebrow">Beach Access 3 · West Bay</p>
+    <h1 class="page-head__title">Tell us your dates. We'll tell you the water</h1>
+    <p class="lede">The desk is a blue shack at the south end of the beach, past the last hotel. If we're not behind it we're in the water — leave your name on the board and we'll find you.</p>
   </section>
 
-  <section class="section">
-    <div class="wrap split">
+  <section class="section section--tight wrap">
+    <div class="card-grid card-grid--2">
 
-      <div>
+      <div class="card">
         <p class="eyebrow">Enquiry</p>
-        <h2 class="section-title" style="margin-block: 18px 32px;">Request a trip</h2>
+        <h2 class="card__title">Request a trip</h2>
 
         <form class="form" method="post" action="#">
           <div class="field-row">
@@ -88,24 +97,26 @@
           </div>
 
           <div class="btn-row">
-            <button class="btn btn--solid" type="submit">Send enquiry</button>
+            <button class="btn btn--primary" type="submit">Send enquiry</button>
           </div>
           <p class="form__note">No deposit is taken here. We reply with availability first, then a payment link if you want to confirm.</p>
         </form>
       </div>
 
-      <div>
-        <h3 class="eyebrow" style="display:block; margin-bottom: 18px;">Direct</h3>
-        <ul class="data-list" style="margin-bottom: 44px;">
-          <li><span class="k">Email</span><span class="v"><a class="link" href="mailto:hola@snorkelexplore.hn">hola@snorkelexplore.hn</a></span></li>
-          <li><span class="k">Phone / WhatsApp</span><span class="v"><a class="link" href="tel:+50497550118">+504 9755 0118</a></span></li>
-          <li><span class="k">Desk hours</span><span class="v">Daily 07:00 – 18:00</span></li>
-          <li><span class="k">Night trips</span><span class="v">Tue · Thu · Sat</span></li>
-          <li><span class="k">Closed</span><span class="v">25 Dec · 1 Jan</span></li>
-        </ul>
+      <div class="card-stack">
+        <div class="card">
+          <h2 class="eyebrow">Direct</h2>
+          <ul class="data-list">
+            <li><span class="k">Email</span><span class="v"><a class="link" href="mailto:hola@snorkelexplore.hn">hola@snorkelexplore.hn</a></span></li>
+            <li><span class="k">Phone / WhatsApp</span><span class="v"><a class="link" href="tel:+50497550118">+504 9755 0118</a></span></li>
+            <li><span class="k">Desk hours</span><span class="v">Daily 07:00 – 18:00</span></li>
+            <li><span class="k">Night trips</span><span class="v">Tue · Thu · Sat</span></li>
+            <li><span class="k">Closed</span><span class="v">25 Dec · 1 Jan</span></li>
+          </ul>
+        </div>
 
-        <h3 class="eyebrow" style="display:block; margin-bottom: 18px;">Getting here</h3>
-        <div class="prose">
+        <div class="card">
+          <h2 class="eyebrow">Getting here</h2>
           <p>From Coxen Hole and the cruise terminals it's about forty minutes by taxi to West Bay. From West End, take the water taxi — ten minutes, runs until 21:00, and it drops you two hundred metres from our desk.</p>
           <p>Driving, follow the West Bay road to the public access at the south end and park at the lot by the last junction. Walk down to the sand and turn left.</p>
         </div>
@@ -114,97 +125,96 @@
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Before you write</p>
-        <h2 class="section-title">The five questions we answer every day.</h2>
-      </div>
-      <div class="faq">
-        <details>
-          <summary>I can't really swim. Can I still come?</summary>
-          <p>Yes, on the House Reef Basics or a private charter. Everyone wears a flotation vest and non-swimmers get a guide who stays within arm's reach the whole session. We do this most days — say so when you book so we can staff for it.</p>
-        </details>
-        <details>
-          <summary>Do I need to bring anything?</summary>
-          <p>Swimwear, a towel, and a hat for afterwards. All gear is included and sanitised between groups. Leave your sunscreen in the room — we swap it for a reef-safe one at check-in, free.</p>
-        </details>
-        <details>
-          <summary>What happens if the weather turns?</summary>
-          <p>We decide by 06:30 for morning trips and 12:00 for afternoons, and message you directly. A cancellation by us is a full refund or a free reschedule — your choice, no argument.</p>
-        </details>
-        <details>
-          <summary>Can you handle prescription masks?</summary>
-          <p>We stock corrective masks from −1.5 to −6.0 in half-step increments at no extra charge. Tell us your prescription when booking and we'll have it fitted and defogged before you arrive.</p>
-        </details>
-        <details>
-          <summary>Is there somewhere to leave our things?</summary>
-          <p>Lockers at the desk, included. There's a freshwater rinse, two changing rooms, and shade with seating. No café — but the beach bar next door will run a tab for our guests.</p>
-        </details>
-      </div>
+  <section class="section wrap">
+    <div class="section-head">
+      <p class="eyebrow">Before you write</p>
+      <h2 class="section-title">The five questions we answer every day.</h2>
     </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="band">
-        <div>
-          <h2>Already on the island?</h2>
-          <p>Walk-ins are welcome whenever a slot is open. Call the desk first and we'll tell you honestly whether it's worth the trip down.</p>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn--solid" href="tel:+50497550118">Call the desk</a>
-          <a class="btn btn--ghost" href="tours.html">See the tours</a>
-        </div>
-      </div>
+    <div class="card faq">
+      <details>
+        <summary>I can't really swim. Can I still come?</summary>
+        <p>Yes, on the House Reef Basics or a private charter. Everyone wears a flotation vest and non-swimmers get a guide who stays within arm's reach the whole session. We do this most days — say so when you book so we can staff for it.</p>
+      </details>
+      <details>
+        <summary>Do I need to bring anything?</summary>
+        <p>Swimwear, a towel, and a hat for afterwards. All gear is included and sanitised between groups. Leave your sunscreen in the room — we swap it for a reef-safe one at check-in, free.</p>
+      </details>
+      <details>
+        <summary>What happens if the weather turns?</summary>
+        <p>We decide by 06:30 for morning trips and 12:00 for afternoons, and message you directly. A cancellation by us is a full refund or a free reschedule — your choice, no argument.</p>
+      </details>
+      <details>
+        <summary>Can you handle prescription masks?</summary>
+        <p>We stock corrective masks from −1.5 to −6.0 in half-step increments at no extra charge. Tell us your prescription when booking and we'll have it fitted and defogged before you arrive.</p>
+      </details>
+      <details>
+        <summary>Is there somewhere to leave our things?</summary>
+        <p>Lockers at the desk, included. There's a freshwater rinse, two changing rooms, and shade with seating. No café — but the beach bar next door will run a tab for our guests.</p>
+      </details>
     </div>
   </section>
 
 </main>
 
-<footer class="site-footer footer">
+<footer class="site-footer">
   <div class="wrap">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="brand" href="index.html">
-          Snorkel Explore
-          <span class="brand__mark">RTB</span>
-        </a>
+  <div class="footer-card">
+
+    <div class="footer-cta">
+      <div>
+        <h2>Already on the island?</h2>
+        <p>Walk-ins are welcome whenever a slot is open. Call the desk first and we'll tell you honestly whether it's worth the trip down.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="tel:+50497550118">Call the desk</a>
+        <a class="btn btn--glass" href="tours.html">See the tours</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <a class="brand" href="index.html">Snorkel Explore</a>
         <p>Guided reef snorkeling from West Bay Beach, Roatán. Registered operator, Roatán Marine Park.</p>
       </div>
-      <div>
-        <h4>Pages</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Pages</h3>
+        <ul class="footer-list">
           <li><a href="index.html">Home</a></li>
           <li><a href="tours.html">Tours</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
-      <div>
-        <h4>Visit</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Visit</h3>
+        <ul class="footer-list">
           <li>Beach Access 3</li>
           <li>West Bay Beach</li>
           <li>Roatán, Bay Islands</li>
           <li>Honduras</li>
         </ul>
       </div>
-      <div>
-        <h4>Contact</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul class="footer-list">
           <li><a href="mailto:hola@snorkelexplore.hn">hola@snorkelexplore.hn</a></li>
           <li><a href="tel:+50497550118">+504 9755 0118</a></li>
           <li>Daily, 07:00 – 18:00</li>
         </ul>
       </div>
     </div>
-    <div class="footer__bottom">
+
+    <div class="footer-bottom">
       <span>© 2026 Snorkel Explore S. de R.L.</span>
       <span>Reef-safe sunscreen only</span>
       <span>Built on the Mesoamerican Barrier Reef</span>
     </div>
+
+  </div>
   </div>
 </footer>
+</div>
 
+<script src="dive.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

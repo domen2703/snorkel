@@ -5,140 +5,147 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tours — Snorkel Explore, West Bay Beach, Roatán</title>
 <meta name="description" content="Four guided snorkeling trips on the Roatán reef: house reef basics, the two-site half day, the night snorkel, and private charters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="preload" as="image" href="media/phone/frames/ezgif-frame-001.jpg" media="(orientation: portrait) and (max-width: 900px)">
+<link rel="preload" as="image" href="media/frames/ezgif-frame-001.jpg" media="(orientation: landscape), (min-width: 901px)">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
+<div class="stage" aria-hidden="true">
+  <video class="stage__video" id="stage-video"
+         autoplay muted loop playsinline preload="auto">
+    <source src="media/phone/hero.mp4" media="(orientation: portrait) and (max-width: 900px)" type="video/mp4">
+    <source src="media/hero.mp4" type="video/mp4">
+  </video>
+  <canvas class="stage__canvas" id="stage-canvas"></canvas>
+  <div class="stage__scrim"></div>
+</div>
+
 <header class="site-header">
-  <div class="wrap site-header__inner">
-    <a class="brand" href="index.html">
-      Snorkel Explore
-      <span class="brand__mark">RTB</span>
-    </a>
-    <nav class="nav" aria-label="Primary">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html">Snorkel Explore</a>
+    <nav class="nav-pill" aria-label="Primary">
       <a href="index.html">Home</a>
+      <span class="dot" aria-hidden="true"></span>
       <a href="tours.html" aria-current="page">Tours</a>
+      <span class="dot" aria-hidden="true"></span>
       <a href="contact.html">Contact</a>
     </nav>
+    <div class="header-aside">
+      <a class="btn btn--glass btn--sm" href="contact.html">Book a trip</a>
+    </div>
   </div>
 </header>
 
+<div class="page">
 <main id="main">
 
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero__grid">
-        <div>
-          <p class="eyebrow">Four trips · Daily departures</p>
-          <h1 class="hero__title">Pick the water <span>you're ready for.</span></h1>
+  <section class="page-head wrap">
+    <p class="eyebrow">Four trips · Daily departures</p>
+    <h1 class="page-head__title">Pick the water you're ready for</h1>
+    <p class="lede">Every trip includes mask, snorkel, fins, vest, a licensed guide, and park fees. Prices are per person in US dollars. Not sure which one? Book the House Reef Basics — you can upgrade the same day.</p>
+  </section>
+
+  <section class="section section--tight wrap">
+    <div class="card-grid card-grid--2">
+
+      <article class="card card--hover">
+        <div class="card__head">
+          <h2 class="card__title">House Reef Basics</h2>
+          <p class="card__price">$45</p>
         </div>
-        <div class="hero__aside">
-          <p class="lede">Every trip includes mask, snorkel, fins, vest, a licensed guide, and park fees. Prices are per person in US dollars. Lempira accepted at the desk.</p>
-          <p>Not sure which one? Book the House Reef Basics first — you can upgrade the same day.</p>
+        <div class="chip-row">
+          <span class="chip">90 min</span>
+          <span class="chip">Beginner</span>
+          <span class="chip">Max 6</span>
+          <span class="chip">Walk-in</span>
         </div>
-      </div>
+        <p>The one we start everybody on. Land briefing, shallow sand entry, and a slow loop along the crest in two to four metres of water. No swimming experience required — vests are standard, not an upgrade.</p>
+        <ul class="tick-list">
+          <li><span>Full gear fitting and technique briefing</span></li>
+          <li><span>Two guides for groups of four or more</span></li>
+          <li><span>Reef-safe sunscreen swap</span></li>
+          <li><span>Species log card to keep</span></li>
+        </ul>
+        <p class="small card__foot">Departures 08:00 · 10:30 · 13:00 · 15:15</p>
+      </article>
+
+      <article class="card card--hover">
+        <div class="card__head">
+          <h2 class="card__title">Two-Site Half Day</h2>
+          <p class="card__price">$95</p>
+        </div>
+        <div class="chip-row">
+          <span class="chip">4 hrs</span>
+          <span class="chip">Confident swimmers</span>
+          <span class="chip">Max 8</span>
+          <span class="chip">Boat</span>
+        </div>
+        <p>A short boat run to two sites off the west end — usually the wall at Herbie's Fantasy and the coral canyons at Bear's Den. Deeper water, stronger structure, and the best odds of turtles and eagle rays.</p>
+        <ul class="tick-list">
+          <li><span>Two sites, roughly 50 minutes in the water each</span></li>
+          <li><span>Fruit, water, and coffee on board</span></li>
+          <li><span>Surface float line for resting</span></li>
+          <li><span>Reef ecology talk between sites</span></li>
+        </ul>
+        <p class="small card__foot">Departures 08:00 · 13:30</p>
+      </article>
+
+      <article class="card card--hover">
+        <div class="card__head">
+          <h2 class="card__title">Night Snorkel</h2>
+          <p class="card__price">$70</p>
+        </div>
+        <div class="chip-row">
+          <span class="chip">75 min</span>
+          <span class="chip">Some experience</span>
+          <span class="chip">Max 6</span>
+          <span class="chip">Walk-in</span>
+        </div>
+        <p>The same reef you saw at noon, unrecognisable. Octopus out in the open, lobster walking the sand, and plankton that lights up when you sweep a hand through it. Torches and glow markers provided.</p>
+        <ul class="tick-list">
+          <li><span>Dive torch plus backup per guest</span></li>
+          <li><span>Personal glow marker and whistle</span></li>
+          <li><span>Guide ratio never above 3:1</span></li>
+          <li><span>One prior daytime snorkel required</span></li>
+        </ul>
+        <p class="small card__foot">Departures 18:30, seasonal · Tue, Thu, Sat</p>
+      </article>
+
+      <article class="card card--hover">
+        <div class="card__head">
+          <h2 class="card__title">Private Charter</h2>
+          <p class="card__price">from $320</p>
+        </div>
+        <div class="chip-row">
+          <span class="chip">Half or full day</span>
+          <span class="chip">Any level</span>
+          <span class="chip">Up to 10</span>
+          <span class="chip">Boat</span>
+        </div>
+        <p>Your group, your pace, your sites. Families with small children, photographers who need twenty minutes on one coral head, and anyone who would rather not share a boat. Full day includes lunch on Maya Key.</p>
+        <ul class="tick-list">
+          <li><span>Route planned with you the day before</span></li>
+          <li><span>Dedicated guide for non-swimmers</span></li>
+          <li><span>Underwater camera loan on request</span></li>
+          <li><span>Hotel pickup along the west end</span></li>
+        </ul>
+        <p class="small card__foot">$320 half day · $540 full day · flat rate to 10 guests</p>
+      </article>
+
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="cards cards--2">
-
-        <article class="card">
-          <div class="card__top">
-            <h2 class="card__title">House Reef Basics</h2>
-            <p class="card__price">$45</p>
-          </div>
-          <div class="meta">
-            <span class="tag">90 min</span>
-            <span class="tag">Beginner</span>
-            <span class="tag">Max 6</span>
-            <span class="tag">Walk-in</span>
-          </div>
-          <p>The one we start everybody on. Land briefing, shallow sand entry, and a slow loop along the crest in two to four metres of water. No swimming experience required — vests are standard, not an upgrade.</p>
-          <ul class="includes">
-            <li><span>Full gear fitting and technique briefing</span></li>
-            <li><span>Two guides for groups of four or more</span></li>
-            <li><span>Reef-safe sunscreen swap</span></li>
-            <li><span>Species log card to keep</span></li>
-          </ul>
-          <p class="muted" style="font-size:0.86rem;">Departures 08:00 · 10:30 · 13:00 · 15:15</p>
-        </article>
-
-        <article class="card">
-          <div class="card__top">
-            <h2 class="card__title">Two-Site Half Day</h2>
-            <p class="card__price">$95</p>
-          </div>
-          <div class="meta">
-            <span class="tag">4 hrs</span>
-            <span class="tag">Confident swimmers</span>
-            <span class="tag">Max 8</span>
-            <span class="tag">Boat</span>
-          </div>
-          <p>A short boat run to two sites off the west end — usually the wall at Herbie's Fantasy and the coral canyons at Bear's Den. Deeper water, stronger structure, and the best odds of turtles and eagle rays.</p>
-          <ul class="includes">
-            <li><span>Two sites, roughly 50 minutes in the water each</span></li>
-            <li><span>Fruit, water, and coffee on board</span></li>
-            <li><span>Surface float line for resting</span></li>
-            <li><span>Reef ecology talk between sites</span></li>
-          </ul>
-          <p class="muted" style="font-size:0.86rem;">Departures 08:00 · 13:30</p>
-        </article>
-
-        <article class="card">
-          <div class="card__top">
-            <h2 class="card__title">Night Snorkel</h2>
-            <p class="card__price">$70</p>
-          </div>
-          <div class="meta">
-            <span class="tag">75 min</span>
-            <span class="tag">Some experience</span>
-            <span class="tag">Max 6</span>
-            <span class="tag">Walk-in</span>
-          </div>
-          <p>The same reef you saw at noon, unrecognisable. Octopus out in the open, lobster walking the sand, and plankton that lights up when you sweep a hand through it. Torches and glow markers provided.</p>
-          <ul class="includes">
-            <li><span>Dive torch plus backup per guest</span></li>
-            <li><span>Personal glow marker and whistle</span></li>
-            <li><span>Guide ratio never above 3:1</span></li>
-            <li><span>One prior daytime snorkel required</span></li>
-          </ul>
-          <p class="muted" style="font-size:0.86rem;">Departures 18:30, seasonal · Tue, Thu, Sat</p>
-        </article>
-
-        <article class="card">
-          <div class="card__top">
-            <h2 class="card__title">Private Charter</h2>
-            <p class="card__price">from $320</p>
-          </div>
-          <div class="meta">
-            <span class="tag">Half or full day</span>
-            <span class="tag">Any level</span>
-            <span class="tag">Up to 10</span>
-            <span class="tag">Boat</span>
-          </div>
-          <p>Your group, your pace, your sites. Families with small children, photographers who need to stop for twenty minutes on one coral head, and anyone who would rather not share a boat. Full day includes lunch on Maya Key.</p>
-          <ul class="includes">
-            <li><span>Route planned with you the day before</span></li>
-            <li><span>Dedicated guide for non-swimmers</span></li>
-            <li><span>Underwater camera loan on request</span></li>
-            <li><span>Hotel pickup along the west end</span></li>
-          </ul>
-          <p class="muted" style="font-size:0.86rem;">$320 half day · $540 full day · flat rate to 10 guests</p>
-        </article>
-
-      </div>
+  <section class="section wrap">
+    <div class="section-head">
+      <p class="eyebrow">Side by side</p>
+      <h2 class="section-title">If you only read one thing on this page.</h2>
     </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Side by side</p>
-        <h2 class="section-title">If you only read one thing on this page.</h2>
-      </div>
+    <div class="card">
       <div class="table-scroll">
         <table>
           <caption>All prices per person unless noted. Park fee of $4 included.</caption>
@@ -191,18 +198,18 @@
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">Good to know</p>
-        <h2 class="section-title" style="margin-block: 18px 24px;">The rules we don't bend.</h2>
-        <div class="prose">
-          <p>Children from age six on the house reef, eight on the boat trips. Under-twelves swim with a parent within arm's reach — no exceptions, even for strong young swimmers.</p>
-          <p>We cancel for weather more readily than most operators here. If the north swell is up, the crest turns to washing machine and nobody enjoys it. A weather cancellation is a full refund or a free reschedule, your choice.</p>
-        </div>
-      </div>
-      <div>
-        <h3 class="eyebrow" style="display:block; margin-bottom: 18px;">Booking terms</h3>
+  <section class="section wrap">
+    <div class="section-head">
+      <p class="eyebrow">Good to know</p>
+      <h2 class="section-title">The rules we don't bend.</h2>
+    </div>
+    <div class="card-grid card-grid--2">
+      <article class="card">
+        <p>Children from age six on the house reef, eight on the boat trips. Under-twelves swim with a parent within arm's reach — no exceptions, even for strong young swimmers.</p>
+        <p>We cancel for weather more readily than most operators here. If the north swell is up, the crest turns to washing machine and nobody enjoys it. A weather cancellation is a full refund or a free reschedule, your choice.</p>
+      </article>
+      <article class="card">
+        <h3 class="eyebrow">Booking terms</h3>
         <ul class="data-list">
           <li><span class="k">Deposit</span><span class="v">30% at booking</span></li>
           <li><span class="k">Balance</span><span class="v">On the day, cash or card</span></li>
@@ -212,69 +219,71 @@
           <li><span class="k">Prescription masks</span><span class="v">−1.5 to −6.0, free</span></li>
           <li><span class="k">Languages</span><span class="v">EN · ES · DE</span></li>
         </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="band">
-        <div>
-          <h2>Hold a slot before you fly.</h2>
-          <p>Send your dates and group size. We'll reply within a day with what's open and a note on the forecast for that week.</p>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn--solid" href="contact.html">Book a trip</a>
-        </div>
-      </div>
+      </article>
     </div>
   </section>
 
 </main>
 
-<footer class="site-footer footer">
+<footer class="site-footer">
   <div class="wrap">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="brand" href="index.html">
-          Snorkel Explore
-          <span class="brand__mark">RTB</span>
-        </a>
+  <div class="footer-card">
+
+    <div class="footer-cta">
+      <div>
+        <h2>Hold a slot before you fly.</h2>
+        <p>Send your dates and group size. We'll reply within a day with what's open and a note on the forecast for that week.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="contact.html">Book a trip</a>
+        <a class="btn btn--glass" href="tel:+50497550118">Call the desk</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <a class="brand" href="index.html">Snorkel Explore</a>
         <p>Guided reef snorkeling from West Bay Beach, Roatán. Registered operator, Roatán Marine Park.</p>
       </div>
-      <div>
-        <h4>Pages</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Pages</h3>
+        <ul class="footer-list">
           <li><a href="index.html">Home</a></li>
           <li><a href="tours.html">Tours</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
-      <div>
-        <h4>Visit</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Visit</h3>
+        <ul class="footer-list">
           <li>Beach Access 3</li>
           <li>West Bay Beach</li>
           <li>Roatán, Bay Islands</li>
           <li>Honduras</li>
         </ul>
       </div>
-      <div>
-        <h4>Contact</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul class="footer-list">
           <li><a href="mailto:hola@snorkelexplore.hn">hola@snorkelexplore.hn</a></li>
           <li><a href="tel:+50497550118">+504 9755 0118</a></li>
           <li>Daily, 07:00 – 18:00</li>
         </ul>
       </div>
     </div>
-    <div class="footer__bottom">
+
+    <div class="footer-bottom">
       <span>© 2026 Snorkel Explore S. de R.L.</span>
       <span>Reef-safe sunscreen only</span>
       <span>Built on the Mesoamerican Barrier Reef</span>
     </div>
+
+  </div>
   </div>
 </footer>
+</div>
 
+<script src="dive.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

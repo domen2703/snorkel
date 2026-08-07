@@ -5,17 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snorkel Explore — Guided reef snorkeling, West Bay Beach, Roatán</title>
 <meta name="description" content="Small-group guided snorkeling on the Mesoamerican Barrier Reef from West Bay Beach, Roatán. Six guests per guide, walk-in from the sand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="preload" as="image" href="media/frames/ezgif-frame-001.jpg">
-<noscript><style>.dive { height: 100vh; }</style></noscript>
+<link rel="preload" as="image" href="media/phone/frames/ezgif-frame-001.jpg" media="(orientation: portrait) and (max-width: 900px)">
+<link rel="preload" as="image" href="media/frames/ezgif-frame-001.jpg" media="(orientation: landscape), (min-width: 901px)">
 </head>
-<body class="has-stage">
+<body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="stage" aria-hidden="true">
   <video class="stage__video" id="stage-video"
-         poster="media/frames/ezgif-frame-001.jpg"
          autoplay muted loop playsinline preload="auto">
+    <source src="media/phone/hero.mp4" media="(orientation: portrait) and (max-width: 900px)" type="video/mp4">
     <source src="media/hero.mp4" type="video/mp4">
   </video>
   <canvas class="stage__canvas" id="stage-canvas"></canvas>
@@ -23,103 +26,107 @@
 </div>
 
 <header class="site-header">
-  <div class="wrap site-header__inner">
-    <a class="brand" href="index.html">
-      Snorkel Explore
-      <span class="brand__mark">RTB</span>
-    </a>
-    <nav class="nav" aria-label="Primary">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html">Snorkel Explore</a>
+    <nav class="nav-pill" aria-label="Primary">
       <a href="index.html" aria-current="page">Home</a>
+      <span class="dot" aria-hidden="true"></span>
       <a href="tours.html">Tours</a>
+      <span class="dot" aria-hidden="true"></span>
       <a href="contact.html">Contact</a>
     </nav>
+    <div class="header-aside">
+      <a class="btn btn--glass btn--sm" href="contact.html">Book a trip</a>
+    </div>
   </div>
 </header>
 
+<div class="page">
 <main id="main">
 
-  <section class="dive" id="dive">
-    <div class="dive__sticky">
-      <div class="wrap dive__copy" id="dive-copy">
-        <p class="eyebrow">West Bay Beach · Roatán, Honduras</p>
-        <h1 class="hero__title">The second largest reef on earth <span>starts forty metres from the sand.</span></h1>
-        <p class="lede" style="margin-bottom: 28px;">Six guests to one guide, no boat needed for the house reef, and a briefing that actually teaches you something.</p>
-        <div class="btn-row">
-          <a class="btn btn--solid" href="tours.html">See the tours</a>
-          <a class="btn btn--ghost" href="contact.html">Check availability</a>
+  <section class="hero wrap">
+    <div class="hero__copy" id="hero-copy">
+      <h1 class="hero__title">The second largest reef on earth <span>starts forty metres from the sand</span></h1>
+      <p class="lede">Small guided snorkels on the Mesoamerican Barrier Reef. Six guests to one guide, no boat needed for the house reef, and a briefing that actually teaches you something.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="tours.html">See the tours</a>
+        <a class="btn btn--glass" href="contact.html">Check availability</a>
+      </div>
+    </div>
+    <p class="hero__cue" id="hero-cue">Scroll to descend</p>
+  </section>
+
+  <section class="section wrap" aria-label="At a glance">
+    <ul class="card-grid card-grid--4">
+      <li class="card card--hover stat">
+        <p class="stat__num">6:1</p>
+        <p class="stat__label">Guests per guide</p>
+      </li>
+      <li class="card card--hover stat">
+        <p class="stat__num">18 m</p>
+        <p class="stat__label">Average visibility</p>
+      </li>
+      <li class="card card--hover stat">
+        <p class="stat__num">40+</p>
+        <p class="stat__label">Reef sites mapped</p>
+      </li>
+      <li class="card card--hover stat">
+        <p class="stat__num">11 yrs</p>
+        <p class="stat__label">On this beach</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <p class="eyebrow">How a session runs</p>
+      <h2 class="section-title">Four steps, ninety minutes, and nobody gets left behind.</h2>
+    </div>
+    <ol class="card-grid card-grid--4">
+      <li class="card card--hover">
+        <div class="stack-tight">
+          <p class="eyebrow">01</p>
+          <h3 class="card__title card__title--sm">Fit and brief</h3>
         </div>
-      </div>
-      <div class="wrap dive__cue" id="dive-cue"><span>Scroll to descend</span></div>
-    </div>
+        <p>Twenty minutes on land. Mask sizing, fin fit, breathing, hand signals, and what not to touch. Non-swimmers get a vest and a dedicated guide.</p>
+      </li>
+      <li class="card card--hover">
+        <div class="stack-tight">
+          <p class="eyebrow">02</p>
+          <h3 class="card__title card__title--sm">Shallow entry</h3>
+        </div>
+        <p>We wade in over sand, not coral. The first ten minutes are spent in chest-deep water until every mask seals and every breath is steady.</p>
+      </li>
+      <li class="card card--hover">
+        <div class="stack-tight">
+          <p class="eyebrow">03</p>
+          <h3 class="card__title card__title--sm">The wall</h3>
+        </div>
+        <p>The reef crest drops from three metres to thirty. We follow the edge with the current behind us, one guide in front, one sweeping the back.</p>
+      </li>
+      <li class="card card--hover">
+        <div class="stack-tight">
+          <p class="eyebrow">04</p>
+          <h3 class="card__title card__title--sm">Log and debrief</h3>
+        </div>
+        <p>Back on the sand with cold water and a species board. You mark off what you saw. Most first-timers count twenty to thirty species.</p>
+      </li>
+    </ol>
   </section>
 
-  <div class="content">
-
-  <section aria-label="At a glance">
-    <div class="wrap">
-      <ul class="stats">
-        <li class="stat">
-          <p class="stat__num">6:1</p>
-          <p class="stat__label">Guests per guide</p>
-        </li>
-        <li class="stat">
-          <p class="stat__num">18 m</p>
-          <p class="stat__label">Average visibility</p>
-        </li>
-        <li class="stat">
-          <p class="stat__num">40+</p>
-          <p class="stat__label">Reef sites mapped</p>
-        </li>
-        <li class="stat">
-          <p class="stat__num">11 yrs</p>
-          <p class="stat__label">On this beach</p>
-        </li>
-      </ul>
+  <section class="section wrap">
+    <div class="section-head">
+      <p class="eyebrow">The reef</p>
+      <h2 class="section-title">A wall, not a garden.</h2>
     </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">How a session runs</p>
-        <h2 class="section-title">Four steps, ninety minutes, and nobody gets left behind.</h2>
-      </div>
-      <ol class="steps">
-        <li class="step">
-          <p class="step__num">01</p>
-          <h3>Fit and brief</h3>
-          <p>Twenty minutes on land. Mask sizing, fin fit, breathing, hand signals, and what not to touch. Non-swimmers get a flotation vest and a dedicated guide.</p>
-        </li>
-        <li class="step">
-          <p class="step__num">02</p>
-          <h3>Shallow entry</h3>
-          <p>We wade in over sand, not coral. The first ten minutes are spent in chest-deep water until every mask seals and every breath is steady.</p>
-        </li>
-        <li class="step">
-          <p class="step__num">03</p>
-          <h3>The wall</h3>
-          <p>The reef crest drops from three metres to thirty. We follow the edge with the current behind us, guide in front, second guide sweeping the back.</p>
-        </li>
-        <li class="step">
-          <p class="step__num">04</p>
-          <h3>Log and debrief</h3>
-          <p>Back on the sand with cold water and a species board. You mark off what you saw. Most first-timers count between twenty and thirty species.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap split">
-      <div class="prose">
-        <p class="eyebrow">The reef</p>
-        <h2 class="section-title" style="margin-block: 18px 24px;">A wall, not a garden.</h2>
+    <div class="card-grid card-grid--2">
+      <article class="card">
         <p>West Bay sits at the western tip of Roatán, where the Mesoamerican Barrier Reef runs close enough to shore that you can walk to it. The shallow crest is a maze of elkhorn and brain coral in two to four metres of water. Follow it out and the floor simply stops — a near-vertical wall that falls past thirty metres into blue.</p>
-        <p>That geometry is why this beach is unusual. Beginners stay on the crest in waist-deep water with something to see the entire time. Confident swimmers drift the lip of the wall, where eagle rays and turtles pass at eye level and the reef fish stack up in the current.</p>
+        <p>That geometry is why this beach is unusual. Beginners stay on the crest in waist-deep water with something to see the entire time. Confident swimmers drift the lip of the wall, where eagle rays and turtles pass at eye level.</p>
         <p>We are a Roatán Marine Park operator. Every guest gets a reef-safe sunscreen swap at check-in, and we do not feed, chase, or hand-carry marine life. Ever.</p>
-      </div>
-      <div>
-        <h3 class="eyebrow" style="display:block; margin-bottom: 18px;">Conditions by season</h3>
+      </article>
+      <article class="card">
+        <h3 class="eyebrow">Conditions by season</h3>
         <ul class="data-list">
           <li><span class="k">Water temp — winter</span><span class="v">26–27 °C</span></li>
           <li><span class="k">Water temp — summer</span><span class="v">29–30 °C</span></li>
@@ -129,119 +136,116 @@
           <li><span class="k">Reef distance</span><span class="v">~40 m offshore</span></li>
           <li><span class="k">Turtle sightings</span><span class="v">~4 in 5 trips</span></li>
         </ul>
-      </div>
+      </article>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">What you'll meet</p>
-        <h2 class="section-title">Three hundred and more species use this stretch of reef.</h2>
-      </div>
-      <div class="cards cards--3">
-        <article class="card">
-          <div class="card__top">
-            <h3 class="card__title">On the crest</h3>
-          </div>
-          <p>Shallow, bright, and busy. The easiest water we swim and the best place to learn to look properly.</p>
-          <ul class="includes">
-            <li><span>Blue tang and yellowtail damselfish</span></li>
-            <li><span>Elkhorn and pillar coral</span></li>
-            <li><span>Queen and stoplight parrotfish</span></li>
-            <li><span>Christmas tree worms</span></li>
-          </ul>
-        </article>
-        <article class="card">
-          <div class="card__top">
-            <h3 class="card__title">On the wall</h3>
-          </div>
-          <p>The drop-off. Deeper blue, bigger animals, and the reason people come back a second morning.</p>
-          <ul class="includes">
-            <li><span>Hawksbill and green turtles</span></li>
-            <li><span>Spotted eagle rays</span></li>
-            <li><span>Great barracuda</span></li>
-            <li><span>Southern stingrays over sand</span></li>
-          </ul>
-        </article>
-        <article class="card">
-          <div class="card__top">
-            <h3 class="card__title">After dark</h3>
-          </div>
-          <p>A completely different reef. Torch-lit, slower, and closer — the night trip is our most requested.</p>
-          <ul class="includes">
-            <li><span>Caribbean reef octopus</span></li>
-            <li><span>Spiny lobster out hunting</span></li>
-            <li><span>Bioluminescent plankton</span></li>
-            <li><span>Sleeping parrotfish in mucus cocoons</span></li>
-          </ul>
-        </article>
-      </div>
+  <section class="section wrap">
+    <div class="section-head">
+      <p class="eyebrow">What you'll meet</p>
+      <h2 class="section-title">Three hundred and more species use this stretch of reef.</h2>
     </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="band">
-        <div>
-          <h2>Groups fill about ten days out in high season.</h2>
-          <p>February through April and July through August book earliest. Tell us your dates and how many of you there are, and we'll hold a slot for 48 hours without a deposit.</p>
+    <div class="card-grid card-grid--3">
+      <article class="card card--hover">
+        <div class="card__head">
+          <h3 class="card__title">On the crest</h3>
         </div>
-        <div class="btn-row">
-          <a class="btn btn--solid" href="contact.html">Request a date</a>
+        <p>Shallow, bright, and busy. The easiest water we swim and the best place to learn to look properly.</p>
+        <ul class="tick-list">
+          <li><span>Blue tang and yellowtail damselfish</span></li>
+          <li><span>Elkhorn and pillar coral</span></li>
+          <li><span>Queen and stoplight parrotfish</span></li>
+          <li><span>Christmas tree worms</span></li>
+        </ul>
+      </article>
+      <article class="card card--hover">
+        <div class="card__head">
+          <h3 class="card__title">On the wall</h3>
         </div>
-      </div>
+        <p>The drop-off. Deeper blue, bigger animals, and the reason people come back a second morning.</p>
+        <ul class="tick-list">
+          <li><span>Hawksbill and green turtles</span></li>
+          <li><span>Spotted eagle rays</span></li>
+          <li><span>Great barracuda</span></li>
+          <li><span>Southern stingrays over sand</span></li>
+        </ul>
+      </article>
+      <article class="card card--hover">
+        <div class="card__head">
+          <h3 class="card__title">After dark</h3>
+        </div>
+        <p>A completely different reef. Torch-lit, slower, and closer — the night trip is our most requested.</p>
+        <ul class="tick-list">
+          <li><span>Caribbean reef octopus</span></li>
+          <li><span>Spiny lobster out hunting</span></li>
+          <li><span>Bioluminescent plankton</span></li>
+          <li><span>Sleeping parrotfish in cocoons</span></li>
+        </ul>
+      </article>
     </div>
   </section>
-
-  </div><!-- /.content -->
 
 </main>
 
-<footer class="site-footer footer">
+<footer class="site-footer">
   <div class="wrap">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="brand" href="index.html">
-          Snorkel Explore
-          <span class="brand__mark">RTB</span>
-        </a>
+  <div class="footer-card">
+
+    <div class="footer-cta">
+      <div>
+        <h2>Groups fill about ten days out in high season.</h2>
+        <p>February through April and July through August book earliest. Tell us your dates and how many of you there are, and we'll hold a slot for 48 hours without a deposit.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="contact.html">Request a date</a>
+        <a class="btn btn--glass" href="tours.html">See the tours</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <a class="brand" href="index.html">Snorkel Explore</a>
         <p>Guided reef snorkeling from West Bay Beach, Roatán. Registered operator, Roatán Marine Park.</p>
       </div>
-      <div>
-        <h4>Pages</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Pages</h3>
+        <ul class="footer-list">
           <li><a href="index.html">Home</a></li>
           <li><a href="tours.html">Tours</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
-      <div>
-        <h4>Visit</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Visit</h3>
+        <ul class="footer-list">
           <li>Beach Access 3</li>
           <li>West Bay Beach</li>
           <li>Roatán, Bay Islands</li>
           <li>Honduras</li>
         </ul>
       </div>
-      <div>
-        <h4>Contact</h4>
-        <ul class="footer__list">
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul class="footer-list">
           <li><a href="mailto:hola@snorkelexplore.hn">hola@snorkelexplore.hn</a></li>
           <li><a href="tel:+50497550118">+504 9755 0118</a></li>
           <li>Daily, 07:00 – 18:00</li>
         </ul>
       </div>
     </div>
-    <div class="footer__bottom">
+
+    <div class="footer-bottom">
       <span>© 2026 Snorkel Explore S. de R.L.</span>
       <span>Reef-safe sunscreen only</span>
       <span>Built on the Mesoamerican Barrier Reef</span>
     </div>
+
+  </div>
   </div>
 </footer>
+</div>
 
 <script src="dive.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

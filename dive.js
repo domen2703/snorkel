@@ -1,35 +1,55 @@
 /* ==========================================================================
    Snorkel Explore — scroll-driven descent
-   Frame 1 of the sequence matches the hero video's first/last frame, so the
-   swap from video to canvas at the first scroll pixel is seamless.
-   No CSS transitions or animations are used: every visual change here is
-   driven directly by scroll position.
+   The reef sequence is the page background, so it scrubs across the whole
+   document: the top of the page is the surface, the bottom is the reef.
+   Frame 1 matches the hero video's first and last frame, which is why the
+   hand-off at the first scroll pixel needs no crossfade.
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  var TOTAL = 219;               // frames in media/frames
-  var PAD = 3;                   // ezgif-frame-001.jpg
-  var PREFIX = "media/frames/ezgif-frame-";
+  var TOTAL = 219;
+  var PAD = 3;
   var SUFFIX = ".jpg";
+
+  /* Portrait phones get their own recomposed footage rather than a centre
+     crop of the landscape frames. Landscape phones keep the wide set, which
+     is why this tests orientation and not width alone. The choice is made
+     once at load: re-fetching ~7 MB on every device rotation would cost far
+     more than the cover-fit crop it would save. */
+  var PORTRAIT = window.matchMedia(
+    "(orientation: portrait) and (max-width: 900px)"
+  ).matches;
+
+  var PREFIX = PORTRAIT
+    ? "media/phone/frames/ezgif-frame-"
+    : "media/frames/ezgif-frame-";
 
   var stage = document.querySelector(".stage");
   var video = document.getElementById("stage-video");
   var canvas = document.getElementById("stage-canvas");
-  var dive = document.getElementById("dive");
-  var copy = document.getElementById("dive-copy");
-  var cue = document.getElementById("dive-cue");
-  var header = document.querySelector(".site-header");
+  var heroCopy = document.getElementById("hero-copy");
+  var heroCue = document.getElementById("hero-cue");
 
-  if (!stage || !canvas || !dive) return;
+  if (!stage || !canvas) return;
+
+  /* The <source media> attributes pick the right hero video natively, but
+     `poster` has no media form. Leaving a hard-coded poster in the markup
+     made every phone fetch the landscape frame before this could correct it,
+     so the attribute is set here instead of being overridden here. */
+  if (video) {
+    video.setAttribute("poster", PREFIX + "001" + SUFFIX);
+  }
 
   var ctx = canvas.getContext("2d", { alpha: false });
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* On small screens load every other frame — half the bytes, and scrubbing
-     stays smooth because the pace is set by the reader's scroll, not by fps. */
-  var step = window.matchMedia("(max-width: 700px)").matches ? 2 : 1;
+  /* Phones now have footage cut for them, so they get the full sequence.
+     Only an explicit data-saver request halves it — scrubbing survives that
+     because the pace is set by the reader's scroll, not by a frame rate. */
+  var conn = navigator.connection || {};
+  var step = conn.saveData ? 2 : 1;
 
   var numbers = [];
   for (var n = 1; n <= TOTAL; n += step) numbers.push(n);
@@ -38,7 +58,6 @@
   var COUNT = numbers.length;
   var images = new Array(COUNT);
   var ready = new Array(COUNT);
-  var loadedCount = 0;
   var currentIndex = -1;
   var inDive = false;
 
@@ -61,7 +80,7 @@
     currentIndex = -1; // force a redraw at the new size
   }
 
-  /* Cover-fit, same framing rule as object-fit: cover on the video. */
+  /* Cover-fit: same framing rule as object-fit: cover on the video. */
   function paint(img) {
     var cw = canvas.width;
     var ch = canvas.height;
@@ -101,7 +120,6 @@
     img.onload = function () {
       images[i] = img;
       ready[i] = true;
-      loadedCount++;
       /* Repaint as frames arrive: the page can load already scrolled (scroll
          restoration, a refresh part-way down), and the frame this position
          needs may not have existed the last time we drew. */
@@ -118,8 +136,7 @@
 
     function pump() {
       if (next >= COUNT) return;
-      var i = next++;
-      load(i, pump);
+      load(next++, pump);
     }
 
     // Frame 1 first — it is also the video poster, so it is likely cached.
@@ -131,15 +148,16 @@
   /* ------------------------------------------------------------ scroll */
 
   function scrubLength() {
-    return Math.max(dive.offsetHeight - window.innerHeight, 1);
+    var doc = document.documentElement;
+    return Math.max(doc.scrollHeight - window.innerHeight, 1);
   }
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
 
-  /* Synchronous: safe to call from anywhere. showFrame() and the class
-     toggles are all no-ops when nothing has actually changed. */
+  /* Synchronous and idempotent: safe to call from anywhere. showFrame() and
+     the class toggle are no-ops when nothing has actually changed. */
   function render() {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     var progress = clamp(y / scrubLength(), 0, 1);
@@ -158,19 +176,17 @@
       }
     }
 
-    /* Hero copy clears out over the first stretch of the descent so the
-       reef is unobstructed. Driven by scroll, not by a timed animation. */
-    if (copy) {
-      var fade = clamp(1 - progress / 0.14, 0, 1);
-      copy.style.opacity = fade;
-      copy.style.visibility = fade === 0 ? "hidden" : "visible";
+    /* Hero copy clears out over the first screenful so the reef is
+       unobstructed. Tied to scroll distance, not to a timed animation. */
+    var vh = window.innerHeight || 1;
+    if (heroCopy) {
+      var fade = clamp(1 - y / (vh * 0.55), 0, 1);
+      heroCopy.style.opacity = fade;
+      heroCopy.style.visibility = fade === 0 ? "hidden" : "visible";
     }
-    if (cue) {
-      cue.style.opacity = clamp(1 - progress / 0.05, 0, 1);
+    if (heroCue) {
+      heroCue.style.opacity = clamp(1 - y / (vh * 0.2), 0, 1);
     }
-
-    /* Solid header only once the black content has reached the top. */
-    if (header) header.classList.toggle("is-solid", progress >= 1);
   }
 
   /* Coalesce scroll bursts into one paint per frame. */
@@ -196,11 +212,12 @@
     render();
   });
 
-  /* Some browsers restore scroll position after load; re-sync once settled. */
+  /* The document can grow after load (fonts, images), which changes the
+     scrub range — re-sync when it settles. */
   window.addEventListener("load", render);
 
-  /* A hidden tab suspends rAF, so any scrolling that happened while we were
-     away has not been drawn. Catch up the moment we are visible again. */
+  /* A hidden tab suspends rAF, so scrolling that happened while we were away
+     has not been drawn. Catch up the moment we are visible again. */
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
       ticking = false;
