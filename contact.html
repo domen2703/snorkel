@@ -7,7 +7,7 @@
 <meta name="description" content="Book a guided snorkel on the Roatán reef. Find us at Beach Access 3, West Bay Beach, open daily 07:00–18:00.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="preload" as="image" href="media/phone/frames/ezgif-frame-001.jpg" media="(orientation: portrait) and (max-width: 900px)">
 <link rel="preload" as="image" href="media/frames/ezgif-frame-001.jpg" media="(orientation: landscape), (min-width: 901px)">
@@ -16,11 +16,12 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="stage" aria-hidden="true">
+  <!-- src and poster are set by dive.js, from the same check that picks the
+       frame sequence, so the hero video and the scroll frames can never come
+       from different cuts. <source media> cannot do this job: iOS Safari
+       ignores it and falls through to the next source. -->
   <video class="stage__video" id="stage-video"
-         autoplay muted loop playsinline preload="auto">
-    <source src="media/phone/hero.mp4" media="(orientation: portrait) and (max-width: 900px)" type="video/mp4">
-    <source src="media/hero.mp4" type="video/mp4">
-  </video>
+         autoplay muted loop playsinline preload="auto"></video>
   <canvas class="stage__canvas" id="stage-canvas"></canvas>
   <div class="stage__scrim"></div>
 </div>

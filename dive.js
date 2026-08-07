@@ -26,6 +26,8 @@
     ? "media/phone/frames/ezgif-frame-"
     : "media/frames/ezgif-frame-";
 
+  var HERO_SRC = PORTRAIT ? "media/phone/hero.mp4" : "media/hero.mp4";
+
   var stage = document.querySelector(".stage");
   var video = document.getElementById("stage-video");
   var canvas = document.getElementById("stage-canvas");
@@ -34,12 +36,14 @@
 
   if (!stage || !canvas) return;
 
-  /* The <source media> attributes pick the right hero video natively, but
-     `poster` has no media form. Leaving a hard-coded poster in the markup
-     made every phone fetch the landscape frame before this could correct it,
-     so the attribute is set here instead of being overridden here. */
+  /* The hero video, its poster and the frame sequence are all chosen by the
+     single PORTRAIT check above, so a phone can never end up playing the
+     landscape hero against portrait scroll frames. This has to happen in JS:
+     <source media> is ignored by iOS Safari, and `poster` has no media form
+     at all. The markup ships no src, so nothing is fetched before this runs. */
   if (video) {
     video.setAttribute("poster", PREFIX + "001" + SUFFIX);
+    video.src = HERO_SRC;
   }
 
   var ctx = canvas.getContext("2d", { alpha: false });

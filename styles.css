@@ -3,7 +3,7 @@
    Glass over footage. The reef sequence is the only background on the site;
    every surface above it is near-clear glass doing its work through blur.
 
-   Type: Jost throughout — one sans family, hierarchy from weight and size.
+   Type: Manrope throughout — one sans family, hierarchy from weight and size.
    ========================================================================== */
 
 :root {
@@ -58,8 +58,8 @@
   --step-3: clamp(2.2rem, 1.6rem + 2.7vw, 3.8rem);
   --step-4: clamp(2.9rem, 1.6rem + 5.6vw, 6.2rem);
 
-  --sans: "Jost", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+  --sans: "Manrope", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
 }
 
 *,
@@ -84,8 +84,11 @@ body {
   font-size: var(--step-0);
   font-weight: 400;
   line-height: 1.6;
-  letter-spacing: 0.004em;
+  letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  font-variant-ligatures: common-ligatures contextual;
 }
 
 h1,
@@ -253,7 +256,7 @@ svg {
 .eyebrow {
   font-size: var(--step--1);
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--fg-muted);
 }
@@ -291,7 +294,7 @@ svg {
   font-size: var(--step-3);
   font-weight: 500;
   line-height: 1.03;
-  letter-spacing: -0.034em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -391,7 +394,7 @@ svg {
   font: inherit;
   font-size: 0.94rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   padding: 14px 26px;
   border-radius: var(--r-btn);
   border: 1px solid transparent;
@@ -514,7 +517,7 @@ svg {
 .card__title {
   font-size: var(--step-2);
   font-weight: 500;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.02em;
   line-height: 1.06;
 }
 
@@ -623,7 +626,7 @@ svg {
 .stat__num {
   font-size: var(--step-2);
   font-weight: 500;
-  letter-spacing: -0.036em;
+  letter-spacing: -0.026em;
   line-height: 1.02;
   font-variant-numeric: tabular-nums;
 }
@@ -826,7 +829,7 @@ tbody tr:last-child > * {
   padding-block: 18px;
   font-size: var(--step-1);
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.014em;
   list-style: none;
   display: flex;
   justify-content: space-between;
@@ -910,7 +913,7 @@ tbody tr:last-child > * {
 .footer-cta h2 {
   font-size: var(--step-2);
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.021em;
   line-height: 1.06;
   text-wrap: balance;
 }
@@ -942,7 +945,7 @@ tbody tr:last-child > * {
 .footer-col h3 {
   font-size: var(--step--1);
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--fg-muted);
 }
@@ -1006,7 +1009,7 @@ tbody tr:last-child > * {
   font-size: min(var(--step-4), 13vh);
   font-weight: 400;
   line-height: 1.02;
-  letter-spacing: -0.038em;
+  letter-spacing: -0.028em;
   text-wrap: balance;
   max-width: 17ch;
 }
@@ -1030,7 +1033,7 @@ tbody tr:last-child > * {
   justify-self: center;
   font-size: var(--step--1);
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: #fff; /* no card behind it — full opacity white */
   text-shadow: 0 1px 20px rgba(0, 0, 0, 0.6);
@@ -1051,7 +1054,7 @@ tbody tr:last-child > * {
   font-size: var(--step-3);
   font-weight: 400;
   line-height: 1.04;
-  letter-spacing: -0.036em;
+  letter-spacing: -0.026em;
   text-wrap: balance;
   max-width: 20ch;
 }
@@ -1109,6 +1112,36 @@ tbody tr:last-child > * {
   .nav-pill a {
     padding: 6px 12px;
     font-size: 0.84rem;
+  }
+
+  /* The hero has to hold headline, lede, two actions and the scroll cue on
+     one short screen. Cap the headline by width as well as height so it
+     settles at four lines instead of five, and give the actions one shared
+     full-bleed width — two auto-width buttons wrapping onto separate rows at
+     149px and 176px was the ragged edge in the layout. */
+  .hero__title {
+    font-size: min(var(--step-4), 13vh, 10.6vw);
+  }
+
+  .hero__copy {
+    gap: 20px;
+  }
+
+  .hero__copy .lede {
+    font-size: 1rem;
+    max-width: 34ch;
+  }
+
+  .hero__copy .btn-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    width: 100%;
+    max-width: 21rem;
+  }
+
+  .hero__copy .btn {
+    width: 100%;
   }
 }
 
