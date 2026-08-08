@@ -3,9 +3,23 @@
    Glass over footage. The reef sequence is the only background on the site;
    every surface above it is near-clear glass doing its work through blur.
 
-   Type: Inter Tight for display, Inter for text. One neo-grotesque, two
-   optical cuts — the tighter face only where the type gets large.
+   Type: Geist throughout. One neo-grotesque doing both jobs — display type is
+   separated from text by weight, tracking and size rather than by a second
+   family, which is the only honest way to use it: a second grotesque this
+   close in character would read as an accident rather than a pairing.
    ========================================================================== */
+
+/* One variable file carrying the whole 100–900 range, self-hosted, so no page
+   makes a third-party font request. The range on font-weight is what tells
+   the browser this single file answers every weight below — without it, only
+   400 would come from the file and the rest would be synthesised. */
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --fg: #ffffff;
@@ -61,12 +75,33 @@
   --step-3: clamp(2.2rem, 1.6rem + 2.7vw, 3.8rem);
   --step-4: clamp(2.9rem, 1.6rem + 5.6vw, 6.2rem);
 
-  --sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+  --sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
-  /* Tighter optical cut of the same neo-grotesque, for display sizes only. */
-  --nav-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 60 30'%3E%3Crect width='60' height='30' rx='5' fill='%23000'/%3E%3C/svg%3E");
 
-  --display: "Inter Tight", "Inter", ui-sans-serif, -apple-system, sans-serif;
+  /* The nav pill's geometry, in one place, because the cut-out inside it is
+     derived from all three: its corner is the pill's corner less the distance
+     between them, and that distance is this border plus this padding. */
+  --nav-r: 13px;
+  --nav-bw: 1px;
+  --nav-pad-y: 4px;
+  --nav-pad-x: 5px;
+  --nav-hole-r: calc(var(--nav-r) - var(--nav-bw) - var(--nav-pad-y));
+
+  /* Static fallback for the cut-out, replaced by ui.js with one whose corner
+     is measured from the pill as rendered. Two things matter in this shape.
+     It has no viewBox, so nothing is scaled: a mask image without one maps
+     user units straight onto CSS pixels at whatever size mask-size hands it.
+     The old one had a 60x30 viewBox, so its rx was stretched by the box's
+     aspect ratio — squashed on one axis, drawn out on the other — leaving an
+     elliptical corner that read as a different shape from the pill holding
+     it, and too square besides. And the radius is a plain number rather than
+     a custom property, because a data URI is a single token: var() cannot
+     reach inside one, which is why the real value is computed in script. */
+  --nav-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='8' fill='%23000'/%3E%3C/svg%3E");
+
+  /* Same family. Display type earns its difference from weight and tracking,
+     which is what the variable axis is for. */
+  --display: var(--sans);
 }
 
 *,
@@ -169,6 +204,25 @@ svg {
   color: #fff;
 }
 
+/* Display type is the same family as the text, so it has to earn the
+   distinction elsewhere: heavier where it is small, and tracked tighter as it
+   gets large — a grotesque set at 6rem needs the letters pulled in by roughly
+   the same amount the eye spreads them apart at that size. Each component
+   below carries its own pair. */
+.hero__title,
+.hero__stat-num,
+.page-head__title,
+.section-title,
+.card__title,
+.stat__num,
+.footer-headline,
+.footer-wordmark {
+  font-family: var(--display);
+  /* The variable file covers 100–900, so nothing here is ever synthesised —
+     but a missing file falling back to the system stack could be. */
+  font-synthesis: none;
+}
+
 /* =========================================================== reveals */
 
 /* One-shot entrances. Long, ease-out, and staggered so a row of cards
@@ -230,7 +284,16 @@ svg {
   opacity: 1;
 }
 
-.stage.is-footer .stage__video--footer {
+/* The footer clip only takes the stage once it holds a frame it can paint.
+   Reaching the bottom before it has one used to cut to an empty stage — a
+   black screen for the length of the download, every first visit. */
+.stage.is-footer.is-footer-ready .stage__video--footer {
+  opacity: 1;
+}
+
+/* What stands in until then: the descent's last frame, held where it ended. */
+.stage.is-footer:not(.is-footer-ready) .stage__video--scroll,
+.stage.is-footer:not(.is-footer-ready) .stage__canvas {
   opacity: 1;
 }
 
@@ -308,8 +371,9 @@ svg {
   text-shadow: 0 1px 24px rgba(0, 0, 0, 0.55);
 }
 
+/* Leading is looser than the grotesque wanted. These ascenders run tall and
+   the descenders hang, so lines set at 1.03 collide. */
 .section-title {
-  font-family: var(--display);
   font-size: var(--step-3);
   font-weight: 400;
   line-height: 1.03;
@@ -361,6 +425,18 @@ svg {
 /* The floating pill. The bar itself only blurs the footage; the white is a
    masked sheet on top of it, so the hole punched for the active link reads
    as a clear cut-out onto the blurred video rather than a grey chip. */
+
+/* The concentric corner, written once as the arithmetic it is: the pill's own
+   radius, less the thickness of material between the pill's edge and the
+   cut-out's. Registering it means the calc resolves to a real length, so
+   ui.js can read the answer off the element rather than recomputing it — the
+   formula lives here, and only here. */
+@property --nav-hole-r {
+  syntax: "<length>";
+  initial-value: 8px;
+  inherits: true;
+}
+
 @property --ind-x {
   syntax: "<length>";
   initial-value: 0px;
@@ -379,12 +455,12 @@ svg {
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 4px 5px;
-  border-radius: 13px;
+  padding: var(--nav-pad-y) var(--nav-pad-x);
+  border-radius: var(--nav-r);
   background: transparent;
   backdrop-filter: var(--blur-light);
   -webkit-backdrop-filter: var(--blur-light);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: var(--nav-bw) solid rgba(255, 255, 255, 0.6);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   --ind-x: 0px;
@@ -412,8 +488,13 @@ svg {
   pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 0 0), var(--nav-hole);
   mask-image: linear-gradient(#000 0 0), var(--nav-hole);
-  -webkit-mask-size: 100% 100%, var(--ind-w) calc(100% - 8px);
-  mask-size: 100% 100%, var(--ind-w) calc(100% - 8px);
+  /* The sheet sits inside the border, so the cut-out only has the padding to
+     clear. Derived from the same custom property the padding uses — it was a
+     hard 8px before, which stopped matching the moment the pill's padding
+     grew to 6px on small screens and left the hole 2px proud of the link on
+     each side. */
+  -webkit-mask-size: 100% 100%, var(--ind-w) calc(100% - var(--nav-pad-y) * 2);
+  mask-size: 100% 100%, var(--ind-w) calc(100% - var(--nav-pad-y) * 2);
   -webkit-mask-position: 0 0, var(--ind-x) center;
   mask-position: 0 0, var(--ind-x) center;
   -webkit-mask-repeat: no-repeat;
@@ -426,7 +507,9 @@ svg {
   position: relative;
   z-index: 2;
   padding: 7px 14px;
-  border-radius: var(--r-pill);
+  /* The same corner as the cut-out behind it, so a focus ring traces the chip
+     the link actually occupies rather than a pill shape nothing else uses. */
+  border-radius: var(--nav-hole-r);
   font-size: 0.88rem;
   font-weight: 500;
   color: rgba(10, 15, 18, 0.66);
@@ -652,7 +735,6 @@ svg {
 }
 
 .card__title {
-  font-family: var(--display);
   font-size: var(--step-2);
   font-weight: 450;
   letter-spacing: -0.012em;
@@ -761,8 +843,9 @@ svg {
   gap: 6px;
 }
 
+/* No tabular-nums: the face has one set of figures, and asking for a variant
+   it does not carry only invites a synthesised one. */
 .stat__num {
-  font-family: var(--display);
   font-size: var(--step-2);
   font-weight: 450;
   letter-spacing: -0.014em;
@@ -963,12 +1046,17 @@ tbody tr:last-child > * {
   border-bottom: 0;
 }
 
+/* The questions are the accent inside an otherwise plain card — the one
+   place the display serif appears at reading size. */
 .faq summary {
   cursor: pointer;
   padding-block: 18px;
   font-size: var(--step-1);
   font-weight: 500;
   letter-spacing: -0.014em;
+  /* Not the body's 1.6 — that is a measure for paragraphs, and a question
+     that runs to two lines opens a hole in the middle of the card. */
+  line-height: 1.3;
   list-style: none;
   display: flex;
   justify-content: space-between;
@@ -1048,7 +1136,6 @@ tbody tr:last-child > * {
 }
 
 .footer-headline {
-  font-family: var(--display);
   font-size: clamp(1.75rem, 3.1vw, 2.9rem);
   font-weight: 500;
   line-height: 1.04;
@@ -1096,18 +1183,16 @@ tbody tr:last-child > * {
   color: #fff;
 }
 
-/* Sits on the card's own text edge like every other row, at a size that
-   reads as a mark without dominating the card. Nothing is cropped and
-   nothing bleeds past the padding. */
+/* Centred on the card, under the centred CTA it belongs to, at a size that
+   reads as a mark without dominating. Nothing is cropped and nothing bleeds
+   past the padding. */
 .footer-wordmark {
-  font-family: var(--display);
   font-weight: 500;
-  /* Fills the card's text column, so it starts and ends on the same edges
-     as the meta and nav rows above it. */
-  font-size: min(12.9vw, 10.9rem);
-  line-height: 1;
+  /* Same derivation as the hero line, against this card's inner width. */
+  font-size: min(11vw, 9.4rem);
+  line-height: 1.05;
   letter-spacing: -0.024em;
-  text-align: left;
+  text-align: center;
   white-space: nowrap;
   color: #fff;
   user-select: none;
@@ -1142,18 +1227,19 @@ tbody tr:last-child > * {
 }
 
 .hero__title {
-  font-family: var(--display);
-  /* Three words on one line at every width: sized by viewport, never wrapped. */
-  font-size: min(12.8vw, 11rem);
+  /* Three words on one line at every width: sized by viewport, never wrapped.
+     Because it never wraps, the size is derived from the face's own measure
+     rather than picked — Geist sets this line at 7.28x its font size at the
+     weight and tracking below, and these two values keep it at ~90% of the
+     text column from 320px up, with the rem cap taking over once the
+     container stops growing. Re-measure both if the string, the weight or the
+     tracking changes; a value that is too large does not wrap, it overflows. */
+  font-size: min(11.2vw, 9.6rem);
   font-weight: 400;
   line-height: 0.92;
   letter-spacing: -0.02em;
   white-space: nowrap;
   max-width: none;
-}
-
-.hero__title span {
-  font-weight: 200;
 }
 
 .hero__note {
@@ -1186,7 +1272,6 @@ tbody tr:last-child > * {
 
 .hero__stat-num {
   display: block;
-  font-family: var(--display);
   font-size: clamp(1.3rem, 1.9vw, 1.85rem);
   font-weight: 450;
   line-height: 1.1;
@@ -1221,7 +1306,6 @@ tbody tr:last-child > * {
 }
 
 .page-head__title {
-  font-family: var(--display);
   font-size: var(--step-3);
   font-weight: 400;
   line-height: 1.02;
@@ -1272,10 +1356,16 @@ tbody tr:last-child > * {
     font-size: 0.94rem;
   }
 
+  /* Padding only — the cut-out's inset and corner both read from this, so
+     they follow without being restated. */
+  :root {
+    --nav-pad-y: 6px;
+    --nav-pad-x: 8px;
+  }
+
   .nav-pill {
     justify-self: center;
     gap: 2px;
-    padding: 6px 8px;
   }
 
   .nav-pill a {
@@ -1306,16 +1396,45 @@ tbody tr:last-child > * {
     gap: 8px 18px;
   }
 
+  /* The card's inner padding is a fixed 24px here, which eats a much larger
+     share of a 320px screen than of a wide one — so the mark is sized down
+     rather than allowed to run into it. */
   .footer-wordmark {
-    font-size: min(11.4vw, 10.9rem);
+    font-size: min(9.6vw, 9.4rem);
+  }
+
+  /* The hero centres on a phone. At this width the type sets in a single
+     narrow column with no room to hang anything beside it, so a left edge is
+     an edge the eye has nothing to measure against — and the capped action
+     stack read as pushed into the left corner rather than aligned to it. */
+  .hero__eyebrow,
+  .hero__main,
+  .hero__foot,
+  .hero__stats {
+    text-align: center;
+    justify-items: center;
+    justify-content: center;
+  }
+
+  .hero__main {
+    max-width: none;
+  }
+
+  /* Same measure as the base rule, with a viewport-height ceiling so the line
+     cannot eat a short screen. */
+  .hero__title {
+    font-size: min(11.2vw, 15vh);
+  }
+
+  .hero__note {
+    /* In ch against its own font size, so the measure holds while the block
+       stays centred — a fixed max-width would sit the text off-centre. */
+    max-width: 32ch;
+    margin-inline: auto;
   }
 
   /* One column, actions full width rather than at an arbitrary intrinsic
      width, and the foot rule stacks instead of straddling the gutter. */
-  .hero__title {
-    font-size: min(var(--step-4), 14vh, 11.4vw);
-  }
-
   .hero__main .btn-row {
     display: grid;
     grid-template-columns: 1fr;
@@ -1383,5 +1502,46 @@ tbody tr:last-child > * {
   .btn:hover,
   .btn:active {
     transform: none;
+  }
+}
+
+/* ============================================================ tap targets */
+
+/* Every one of these is a line of text, and a line of text is 23–34px tall —
+   under the 44px a fingertip actually covers. Rather than pad them, which
+   would push the rows apart and change layouts that are already settled, each
+   gets an invisible overlay that reaches out to a comfortable size. The
+   extensions grow vertically only: these sit in horizontal rows, and widening
+   them would have neighbours stealing each other's taps.
+
+   Only on touch, because a mouse is precise and the header would otherwise
+   have an invisible band swallowing clicks meant for the page behind it. */
+@media (pointer: coarse) {
+  .brand,
+  .nav-pill a,
+  .footer-nav a,
+  .data-list .v .link {
+    position: relative;
+  }
+
+  .brand::after,
+  .nav-pill a::after,
+  .footer-nav a::after,
+  .data-list .v .link::after {
+    content: "";
+    position: absolute;
+    /* Half the shortfall on each side, so the target stays centred on the
+       text it names. min() with 0 keeps it an extension: a link already
+       taller than the goal is left alone rather than trimmed down to it. */
+    inset: min(0px, calc((var(--tap, 44px) - 100%) / -2)) 0;
+    z-index: 0;
+  }
+
+  /* These wrap onto two rows 8px apart, so a full 44 would have each row
+     reaching into the one below it and taking taps meant for its neighbour.
+     The row pitch is the ceiling here — still comfortably past the 24px
+     floor, and every pixel of it belongs to the link the finger is over. */
+  .footer-nav a {
+    --tap: 32px;
   }
 }

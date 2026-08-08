@@ -50,7 +50,14 @@
   prime(scrollVideo);
   prime(footerVideo);
 
-  if (heroVideo) heroVideo.src = DIR + "hero.mp4";
+  /* load() re-runs the resource selection algorithm now that muted and
+     playsinline are properties, which is what makes the autoplay attribute
+     count on iOS — assigning src alone leaves it evaluated against the
+     element as it was at parse time. */
+  if (heroVideo) {
+    heroVideo.src = DIR + "hero.mp4";
+    heroVideo.load();
+  }
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
@@ -67,6 +74,7 @@
 
   if (PORTRAIT && canvas) {
     /* ---- phones: preloaded JPEG sequence on a canvas ------------------ */
+    var descentLoaded = 0;
     var ctx = canvas.getContext("2d", { alpha: false });
     var images = new Array(TOTAL_FRAMES);
     var ready = new Array(TOTAL_FRAMES);
@@ -114,6 +122,12 @@
       return FRAME_PREFIX + s + ".jpg";
     };
 
+    /* The descent owns the connection until it is complete; the footer clip
+       is only fetched once it lets go. */
+    var done = function () {
+      if (++descentLoaded >= TOTAL_FRAMES) armFooter();
+    };
+
     var next = 0;
     var pump = function () {
       if (next >= TOTAL_FRAMES) return;
@@ -124,9 +138,13 @@
         images[i] = img;
         ready[i] = true;
         apply(); // a frame this scroll position wanted may have just arrived
+        done();
         pump();
       };
-      img.onerror = pump;
+      img.onerror = function () {
+        done();
+        pump();
+      };
       img.src = srcFor(i);
     };
 
@@ -144,6 +162,10 @@
       duration = scrollVideo.duration || 0;
       apply();
     });
+
+    /* Same hand-off as the phone path: the footer clip waits until the
+       descent has everything it needs. */
+    scrollVideo.addEventListener("canplaythrough", armFooter);
 
     /* Apply the newest target the moment the previous seek lands. Without
        this, every seek requested mid-flight is dropped and the descent
@@ -176,37 +198,82 @@
 
   /* ============================================================== footer */
 
+  /* Marked `preload="none"` in the markup so it never competes with the
+     descent for bandwidth. Arming it is what starts the download, and that
+     happens as soon as the descent is loaded — not on arrival at the bottom,
+     which is far too late to have a frame ready. */
   var footerArmed = false;
+  var footerReady = false;
+
   function armFooter() {
     if (footerArmed || !footerVideo) return;
     footerArmed = true;
+    footerVideo.preload = "auto";
     footerVideo.src = DIR + "footer.mp4";
+    footerVideo.load();
   }
 
   /* =============================================================== modes */
 
   function play(v) {
+    if (!v || reduced) return;
     var p = v.play();
     if (p && p.catch) p.catch(function () {});
   }
 
   var mode = "";
-  function setMode(next) {
-    if (next === mode) return;
-    mode = next;
-    stage.classList.toggle("is-scrubbing", next === "scrub");
-    stage.classList.toggle("is-footer", next === "footer");
 
-    if (heroVideo && !reduced) {
-      if (next === "hero") play(heroVideo);
-      else heroVideo.pause();
+  function setMode(next) {
+    if (next !== mode) {
+      mode = next;
+      stage.classList.toggle("is-scrubbing", next === "scrub");
+      stage.classList.toggle("is-footer", next === "footer");
+
+      /* The loop starts from its first frame every time it comes back up.
+         Guarded on metadata: seeking a clip that has not loaded yet only
+         interrupts the fetch it is waiting on. */
+      if (next !== "footer" && footerVideo && footerVideo.readyState >= 1) {
+        footerVideo.currentTime = 0;
+      }
     }
-    if (footerVideo && !reduced) {
-      if (next === "footer") {
-        play(footerVideo);
-      } else {
+    syncPlayback();
+  }
+
+  /* Runs on every frame rather than only on a mode change. A clip the browser
+     stopped on its own — a backgrounded tab, an iOS interruption, an autoplay
+     attempt that was rejected before the source had loaded — would otherwise
+     stay paused for good, because a mode that never changes never asks it to
+     play a second time. */
+  function syncPlayback() {
+    /* The readiness gate is not a playback concern and runs either way: a
+       reader who asked for reduced motion still gets a still frame here, and
+       it should be the footer clip's, not whatever the descent ended on.
+
+       HAVE_CURRENT_DATA — the clip owns a frame it can actually paint. Until
+       this flips, the stage keeps showing the descent's last frame, so
+       bottoming out before the download finishes shows the reef rather than
+       an empty black stage. Sticky: a later network stall drops readyState
+       back, and cutting away at that point would only flicker. */
+    if (!footerReady && footerVideo && footerVideo.readyState >= 2) {
+      footerReady = true;
+      stage.classList.add("is-footer-ready");
+    }
+
+    if (reduced) return;
+
+    if (heroVideo) {
+      if (mode === "hero") {
+        if (heroVideo.paused) play(heroVideo);
+      } else if (!heroVideo.paused) {
+        heroVideo.pause();
+      }
+    }
+
+    if (footerVideo && footerArmed) {
+      if (mode === "footer") {
+        if (footerVideo.paused) play(footerVideo);
+      } else if (!footerVideo.paused) {
         footerVideo.pause();
-        if (footerArmed) footerVideo.currentTime = 0;
       }
     }
   }
@@ -220,7 +287,10 @@
 
     seek(progress);
 
-    if (progress > 0.75) armFooter();
+    /* Backstop for the descent-loaded hand-off: on a slow connection the
+       descent may still be filling when the reader is already most of the
+       way down, and the footer clip needs its own head start. */
+    if (progress > 0.5) armFooter();
 
     /* 2px tolerance: browsers report fractional offsets and some never quite
        reach scrollHeight - innerHeight exactly. */
@@ -254,29 +324,40 @@
     }
   });
 
-  function retryOn(v, wanted) {
-    if (!v || reduced) return;
-    v.addEventListener("canplay", function () {
-      if (mode === wanted) play(v);
-    });
-  }
-  retryOn(heroVideo, "hero");
-  retryOn(footerVideo, "footer");
+  /* Every point at which a clip's readiness can change, so the first frame
+     that becomes available is acted on rather than waited out. */
+  ["loadeddata", "canplay", "canplaythrough", "playing", "waiting"].forEach(
+    function (ev) {
+      if (heroVideo) heroVideo.addEventListener(ev, syncPlayback);
+      if (footerVideo) footerVideo.addEventListener(ev, syncPlayback);
+    }
+  );
 
   if (reduced && heroVideo) {
     heroVideo.removeAttribute("autoplay");
     heroVideo.pause();
   }
 
-  /* Last resort for the strictest autoplay policies (iOS Low Power Mode
-     refuses inline autoplay outright): start on the first interaction. */
+  /* Last resort for the strictest autoplay policies. The hero clip carries no
+     audio track, which is what buys inline autoplay under iOS Low Power Mode,
+     but a policy can still refuse the very first attempt — so keep answering
+     interactions until something is actually rolling, rather than spending a
+     single `once` listener on a touch that may land before the clip loads. */
   if (!reduced) {
+    var EVENTS = ["touchstart", "pointerdown", "keydown"];
+
     var kick = function () {
-      if (mode === "hero" && heroVideo && heroVideo.paused) play(heroVideo);
-      if (mode === "footer" && footerVideo && footerVideo.paused) play(footerVideo);
+      syncPlayback();
+      var wanted = mode === "hero" ? heroVideo : mode === "footer" ? footerVideo : null;
+      if (wanted && !wanted.paused) {
+        EVENTS.forEach(function (ev) {
+          window.removeEventListener(ev, kick);
+        });
+      }
     };
-    ["touchstart", "pointerdown", "keydown"].forEach(function (ev) {
-      window.addEventListener(ev, kick, { once: true, passive: true });
+
+    EVENTS.forEach(function (ev) {
+      window.addEventListener(ev, kick, { passive: true });
     });
   }
 })();
