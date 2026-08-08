@@ -41,7 +41,6 @@
 
   /* Bigger surfaces read thicker: more blur, deeper shadow. */
   --blur-lg: blur(16px) saturate(135%) brightness(0.88);
-  --blur-sm: blur(12px) saturate(130%) brightness(0.9);
   --blur-light: blur(12px) saturate(130%); /* under the light button */
 
   --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -55,7 +54,6 @@
   --r-card: 20px;
   --r-btn: 14px;
   --r-chip: 9px;
-  --r-pill: 999px;
 
   /* Hover motion: ease-in-out, as requested. The press uses a stronger
      ease-out so the button answers the finger immediately. */
@@ -73,7 +71,6 @@
   --step-1: clamp(1.2rem, 1.1rem + 0.4vw, 1.44rem);
   --step-2: clamp(1.6rem, 1.34rem + 1.1vw, 2.3rem);
   --step-3: clamp(2.2rem, 1.6rem + 2.7vw, 3.8rem);
-  --step-4: clamp(2.9rem, 1.6rem + 5.6vw, 6.2rem);
 
   --sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -553,7 +550,9 @@ svg {
     border-color var(--dur) var(--ease),
     color var(--dur) var(--ease),
     box-shadow var(--dur) var(--ease),
-    transform var(--dur) var(--ease);
+    transform var(--dur) var(--ease),
+    /* The opening on white buttons. Ease-out, so it answers the cursor at
+       once rather than creeping open. */ --btn-open var(--dur) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -569,111 +568,109 @@ svg {
   transition-timing-function: var(--ease-out);
 }
 
-/* Light button: translucent white over its own blur, so the footage still
-   moves through it instead of being blocked by a flat white slab. */
-.btn--primary {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: var(--blur-light);
-  -webkit-backdrop-filter: var(--blur-light);
-  color: var(--ink);
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: var(--shadow-btn), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+/* ------------------------------------------------------- white buttons ---
+
+   Built the same way as the nav pill, because they do the same thing: the
+   button itself is clear and only blurs the footage, the white is a sheet
+   laid over that blur, and hovering cuts a hole in the sheet so the footage
+   comes through untinted. Not a colour change — an opening.
+
+   Layers, bottom to top: the button's own backdrop blur, a dark tint that
+   keeps white type legible once the hole is open over bright water, the white
+   sheet, then the label. */
+
+/* Inherited, so the state can live on the button while the sheet that reads
+   it is a pseudo-element — and so one transition on the button drives it. */
+@property --btn-open {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: true;
 }
 
-.btn--primary:hover {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(255, 255, 255, 0.8);
-  box-shadow: var(--shadow-lift), inset 0 1px 0 rgba(255, 255, 255, 1);
+:root {
+  /* How far the opening sits inside the button. */
+  --btn-inset: 4px;
+
+  /* Concentric with the button, by the same arithmetic as the nav's cut-out:
+     the radius of the sheet, less the gap between sheet and opening. The
+     sheet sits inside the 1px border, so it rounds at 14 - 1 = 13, and the
+     opening at 13 - 4 = 9. Literal because a data URI is one token that var()
+     cannot reach into, and unlike the nav's, this geometry never changes. */
+  --btn-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='9' fill='%23000'/%3E%3C/svg%3E");
 }
 
-.btn--glass {
-  background: var(--glass);
-  backdrop-filter: var(--blur-sm);
-  -webkit-backdrop-filter: var(--blur-sm);
-  border-color: var(--edge);
-  border-top-color: var(--edge-top);
-  color: var(--fg);
-  box-shadow: var(--shadow-btn), var(--sheen);
-}
-
-.btn--glass:hover {
-  background: var(--glass-hover);
-  border-color: var(--edge-hover);
-  box-shadow: var(--shadow-lift), var(--sheen-hover);
-}
-
-/* Matches the white nav pill beside it. */
-.btn--light {
-  background: rgba(255, 255, 255, 0.9);
+.btn--white {
+  position: relative;
+  /* Contains the z-index: -1 layers, so they stay above the button's own
+     background instead of dropping behind whatever it sits on. */
+  isolation: isolate;
+  background: transparent;
   backdrop-filter: var(--blur-light);
   -webkit-backdrop-filter: var(--blur-light);
   color: var(--ink);
   border-color: rgba(255, 255, 255, 0.6);
-  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-btn), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-.btn--light:hover {
-  background: #fff;
+.btn--white::before,
+.btn--white::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* The padding box rounds one border-width tighter than the border box. */
+  border-radius: calc(var(--r-btn) - 1px);
+  pointer-events: none;
+}
+
+/* The tint, only ever seen through the opening. */
+.btn--white::before {
+  background: rgba(8, 14, 18, 0.34);
+}
+
+/* The white, with the opening excluded from it. At --btn-open: 0 the second
+   mask layer has no size, so there is nothing to exclude and the sheet is
+   whole. */
+.btn--white::after {
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-mask-image: linear-gradient(#000 0 0), var(--btn-hole);
+  mask-image: linear-gradient(#000 0 0), var(--btn-hole);
+  -webkit-mask-size: 100% 100%,
+    calc((100% - var(--btn-inset) * 2) * var(--btn-open))
+      calc((100% - var(--btn-inset) * 2) * var(--btn-open));
+  mask-size: 100% 100%,
+    calc((100% - var(--btn-inset) * 2) * var(--btn-open))
+      calc((100% - var(--btn-inset) * 2) * var(--btn-open));
+  -webkit-mask-position: 0 0, center;
+  mask-position: 0 0, center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Hover only where there is a real cursor — a touch device fires hover on tap
+   and would leave the opening stuck open afterwards. Keyboard focus gets it
+   too, so the state is not something only a mouse can reach. */
+@media (hover: hover) and (pointer: fine) {
+  .btn--white:hover,
+  .btn--white:focus-visible {
+    --btn-open: 1;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: var(--shadow-lift), inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+}
+
+/* Sits where the nav pill sits, so it carries the pill's shadow instead of
+   the deeper one the in-page buttons use. */
+.btn--light {
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .btn--sm {
   padding: 8px 15px;
   font-size: 0.85rem;
-}
-
-/* A highlight that travels slowly around the border. The angle has to be a
-   registered property — a plain custom property is a string to the animation
-   engine and would jump from 0 to 360 instead of sweeping. */
-@property --stroke-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-.btn--stroke {
-  position: relative;
-  isolation: isolate;
-}
-
-.btn--stroke::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(
-    from var(--stroke-angle),
-    rgba(255, 255, 255, 0) 0deg,
-    rgba(255, 255, 255, 0) 24deg,
-    rgba(255, 255, 255, 0.95) 46deg,
-    rgba(255, 255, 255, 0) 68deg,
-    rgba(255, 255, 255, 0) 360deg
-  );
-  /* Mask to the 1px ring only, so the gradient reads as a stroke. */
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: stroke-travel 7s linear infinite;
-  pointer-events: none;
-  z-index: -1;
-}
-
-@keyframes stroke-travel {
-  to {
-    --stroke-angle: 360deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn--stroke::after {
-    animation: none;
-    background: rgba(255, 255, 255, 0.4);
-  }
 }
 
 .btn-row {
@@ -1112,6 +1109,10 @@ tbody tr:last-child > * {
 .footer-card {
   position: relative;
   overflow: hidden;
+  /* So the wordmark can be sized from this card's own inner width rather than
+     from the viewport — 100cqi below is exactly the content box the meta and
+     nav rows span, which is what lets the mark line up with them. */
+  container-type: inline-size;
   min-height: 50vh;
   display: grid;
   grid-template-rows: 1fr auto auto auto;
@@ -1188,8 +1189,16 @@ tbody tr:last-child > * {
    past the padding. */
 .footer-wordmark {
   font-weight: 500;
-  /* Same derivation as the hero line, against this card's inner width. */
+  /* Viewport-relative fallback, for anything without container queries. */
   font-size: min(11vw, 9.4rem);
+  /* The real rule: fill the card's content box exactly, so the mark starts
+     and ends on the same two edges as the meta and nav rows above it.
+
+     6.994 is how many pixels wide this string sets per pixel of font size, at
+     the weight and tracking on this rule — measured, not guessed. Dividing
+     the width available by it gives the size that fills that width. Re-measure
+     if the wordmark, its weight or its tracking ever change. */
+  font-size: calc(100cqi / 6.994);
   line-height: 1.05;
   letter-spacing: -0.024em;
   text-align: center;
@@ -1240,6 +1249,18 @@ tbody tr:last-child > * {
   letter-spacing: -0.02em;
   white-space: nowrap;
   max-width: none;
+  /* Optical alignment. A text box starts at the glyph's origin, not at its
+     ink, and Geist's F carries 0.092em of air before its stem — thirteen
+     pixels at the size this line runs, which is enough to read as the
+     headline being indented from the copy underneath it. Shifting the box
+     left by that bearing puts the stem on the margin, where the eye expects
+     it, level with the eyebrow, the paragraph and the buttons.
+
+     Offset rather than margin: a negative margin also shrinks the box, which
+     the centred phone layout below then re-centres, moving the line the wrong
+     way. This only moves the paint. In em, so it holds at every size. */
+  position: relative;
+  inset-inline-start: -0.092em;
 }
 
 .hero__note {
@@ -1396,11 +1417,11 @@ tbody tr:last-child > * {
     gap: 8px 18px;
   }
 
-  /* The card's inner padding is a fixed 24px here, which eats a much larger
-     share of a 320px screen than of a wide one — so the mark is sized down
-     rather than allowed to run into it. */
+  /* Fallback only. The container-query rule already tracks the card at every
+     width, including the fixed 24px padding this breakpoint keeps. */
   .footer-wordmark {
     font-size: min(9.6vw, 9.4rem);
+    font-size: calc(100cqi / 6.994);
   }
 
   /* The hero centres on a phone. At this width the type sets in a single
@@ -1424,6 +1445,12 @@ tbody tr:last-child > * {
      cannot eat a short screen. */
   .hero__title {
     font-size: min(11.2vw, 15vh);
+    /* Centred here, so the correction is a different one: not the whole left
+       bearing, but half the difference between the bearings at each end
+       (0.092 leading the F against 0.034 trailing the t). Correcting by the
+       full bearing would push the line off centre by as much as it started
+       off it. */
+    inset-inline-start: -0.029em;
   }
 
   .hero__note {
@@ -1473,17 +1500,32 @@ tbody tr:last-child > * {
 @media (prefers-reduced-transparency: reduce) {
   .nav-pill,
   .card,
-  .footer-card,
-  .btn--glass {
+  .footer-card {
     background: rgba(10, 15, 19, 0.94);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
 
-  .btn--primary {
-    background: #fff;
+  /* The opening would look through to nothing once the blur is gone, so the
+     sheet stays whole here and hover falls back to a plain darkening. */
+  .btn--white {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  .btn--white::after {
+    background: #fff;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .btn--white:hover,
+  .btn--white:focus-visible {
+    color: var(--ink);
+  }
+
+  .btn--white:hover::after {
+    background: #e8edf0;
   }
 }
 

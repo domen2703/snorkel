@@ -42,22 +42,23 @@
     v.muted = true;
     v.defaultMuted = true;
     v.playsInline = true;
+    v.controls = false;
     v.setAttribute("muted", "");
     v.setAttribute("playsinline", "");
+    /* The spelling older iOS reads. Harmless everywhere else. */
+    v.setAttribute("webkit-playsinline", "");
   }
 
   prime(heroVideo);
   prime(scrollVideo);
   prime(footerVideo);
 
-  /* load() re-runs the resource selection algorithm now that muted and
-     playsinline are properties, which is what makes the autoplay attribute
-     count on iOS — assigning src alone leaves it evaluated against the
-     element as it was at parse time. */
-  if (heroVideo) {
-    heroVideo.src = DIR + "hero.mp4";
-    heroVideo.load();
-  }
+  /* Assigning src is enough — it starts the resource selection algorithm on
+     its own. Do not add a load() call after it: load() aborts the load already
+     in flight and restarts it outside any user gesture, and WebKit treats that
+     as grounds to withhold autoplay, which is how the hero ends up sitting
+     behind a tap-to-play button on iOS. */
+  if (heroVideo) heroVideo.src = DIR + "hero.mp4";
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
@@ -122,10 +123,19 @@
       return FRAME_PREFIX + s + ".jpg";
     };
 
-    /* The descent owns the connection until it is complete; the footer clip
-       is only fetched once it lets go. */
+    /* Hand over to the footer clip once the descent has a working head start,
+       not once it is finished. The full sequence is 219 files and about seven
+       megabytes; waiting for the last one meant that on a phone the footer
+       clip — five more megabytes — only began downloading around the time the
+       reader was already near the bottom, and the stage held the descent's
+       last frame because the clip still had nothing to paint. A couple of
+       dozen frames covers the opening of the scroll; the rest of the sequence
+       and the footer clip then load alongside each other, both of them well
+       ahead of being needed. */
+    var HANDOVER = 24;
+
     var done = function () {
-      if (++descentLoaded >= TOTAL_FRAMES) armFooter();
+      if (++descentLoaded === HANDOVER) armFooter();
     };
 
     var next = 0;
@@ -209,8 +219,8 @@
     if (footerArmed || !footerVideo) return;
     footerArmed = true;
     footerVideo.preload = "auto";
+    /* Same as the hero: src alone, never load(). */
     footerVideo.src = DIR + "footer.mp4";
-    footerVideo.load();
   }
 
   /* =============================================================== modes */
@@ -287,14 +297,16 @@
 
     seek(progress);
 
-    /* Backstop for the descent-loaded hand-off: on a slow connection the
-       descent may still be filling when the reader is already most of the
-       way down, and the footer clip needs its own head start. */
-    if (progress > 0.5) armFooter();
+    /* Backstop, in case the hand-off above has not fired yet. */
+    if (progress > 0.25) armFooter();
 
-    /* 2px tolerance: browsers report fractional offsets and some never quite
-       reach scrollHeight - innerHeight exactly. */
-    if (y >= len - 2) setMode("footer");
+    /* The tolerance is relative, not the 2px it was. On a phone the address
+       bar collapses as you scroll, so innerHeight grows under you and the
+       scroll length this is measured against moves while you are moving —
+       land a pixel or two short of an absolute threshold and the footer never
+       arrives at all. Four thousandths of the page is a few pixels on a long
+       one and still well inside the last frame of the descent. */
+    if (y >= len - Math.max(2, len * 0.004)) setMode("footer");
     else if (y > 0) setMode("scrub");
     else setMode("hero");
   }
@@ -338,11 +350,28 @@
     heroVideo.pause();
   }
 
-  /* Last resort for the strictest autoplay policies. The hero clip carries no
-     audio track, which is what buys inline autoplay under iOS Low Power Mode,
-     but a policy can still refuse the very first attempt — so keep answering
-     interactions until something is actually rolling, rather than spending a
-     single `once` listener on a touch that may land before the clip loads. */
+  /* Autoplay policies do not all decide at the same moment. Some refuse the
+     first attempt and allow a later one, some only make up their mind once
+     enough of the clip has buffered, and iOS in particular can decline while
+     the tab is still settling. The readiness events above cover most of it;
+     this covers the rest, by simply asking again a handful of times over the
+     first few seconds and then stopping. It costs nothing once something is
+     playing — syncPlayback only calls play() on a clip that is paused. */
+  if (!reduced) {
+    var attempts = 0;
+    var nudge = setInterval(function () {
+      syncPlayback();
+      var wanted = mode === "hero" ? heroVideo : mode === "footer" ? footerVideo : null;
+      if (++attempts >= 12 || (wanted && !wanted.paused)) clearInterval(nudge);
+    }, 400);
+  }
+
+  /* Last resort for the strictest policies — Low Power Mode and Low Data Mode
+     both refuse inline autoplay outright, and no amount of retrying moves
+     them. The clips carry no audio track, which is what normally buys an
+     exemption, but where it does not the first touch has to serve. Kept
+     listening rather than spent on a single `once`, since an early tap can
+     land before the clip has loaded and be wasted. */
   if (!reduced) {
     var EVENTS = ["touchstart", "pointerdown", "keydown"];
 
