@@ -9,20 +9,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&family=Inter:wght@300..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="preload" as="image" href="media/phone/frames/ezgif-frame-001.jpg" media="(orientation: portrait) and (max-width: 900px)">
-<link rel="preload" as="image" href="media/frames/ezgif-frame-001.jpg" media="(orientation: landscape), (min-width: 901px)">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="stage" aria-hidden="true">
-  <!-- src and poster are set by dive.js, from the same check that picks the
-       frame sequence, so the hero video and the scroll frames can never come
-       from different cuts. <source media> cannot do this job: iOS Safari
-       ignores it and falls through to the next source. -->
+  <!-- Sources are assigned by dive.js from one orientation check, so the hero,
+       scroll and footer clips can never come from different cuts. It has to
+       happen in script: <source media> is ignored by iOS Safari, and iOS only
+       honours inline autoplay when muted/playsinline are set as properties
+       before the source is attached. -->
   <video class="stage__video" id="stage-video"
          autoplay muted loop playsinline preload="auto"></video>
-  <canvas class="stage__canvas" id="stage-canvas"></canvas>
+  <video class="stage__video stage__video--scroll" id="stage-scroll-video"
+         muted playsinline preload="auto"></video>
   <video class="stage__video stage__video--footer" id="stage-footer-video"
          muted loop playsinline preload="none"></video>
   <div class="stage__scrim"></div>

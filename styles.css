@@ -197,8 +197,7 @@ svg {
   background: #05080a;
 }
 
-.stage__video,
-.stage__canvas {
+.stage__video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -206,12 +205,9 @@ svg {
   object-fit: cover;
 }
 
-/* Instant hand-off at the first scroll pixel — frame 1 of the sequence is
-   the hero video's own first and last frame, so there is nothing to blend. */
-.stage__canvas {
-  opacity: 0;
-}
-
+/* Every hand-off is a hard cut: the clips share their boundary frames, so
+   there is nothing to blend. */
+.stage__video--scroll,
 .stage__video--footer {
   opacity: 0;
 }
@@ -223,12 +219,8 @@ svg {
   opacity: 0;
 }
 
-.stage.is-scrubbing .stage__canvas {
+.stage.is-scrubbing .stage__video--scroll {
   opacity: 1;
-}
-
-.stage.is-footer .stage__canvas {
-  opacity: 0;
 }
 
 .stage.is-footer .stage__video--footer {
@@ -314,7 +306,7 @@ svg {
   font-size: var(--step-3);
   font-weight: 500;
   line-height: 1.03;
-  letter-spacing: -0.026em;
+  letter-spacing: -0.016em;
   text-wrap: balance;
 }
 
@@ -476,6 +468,61 @@ svg {
   font-size: 0.86rem;
 }
 
+/* A highlight that travels slowly around the border. The angle has to be a
+   registered property — a plain custom property is a string to the animation
+   engine and would jump from 0 to 360 instead of sweeping. */
+@property --stroke-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.btn--stroke {
+  position: relative;
+  isolation: isolate;
+}
+
+.btn--stroke::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--stroke-angle),
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0) 24deg,
+    rgba(255, 255, 255, 0.95) 46deg,
+    rgba(255, 255, 255, 0) 68deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  /* Mask to the 1px ring only, so the gradient reads as a stroke. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: stroke-travel 7s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes stroke-travel {
+  to {
+    --stroke-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--stroke::after {
+    animation: none;
+    background: rgba(255, 255, 255, 0.4);
+  }
+}
+
 .btn-row {
   display: flex;
   flex-wrap: wrap;
@@ -538,7 +585,7 @@ svg {
   font-family: var(--display);
   font-size: var(--step-2);
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.014em;
   line-height: 1.06;
 }
 
@@ -648,7 +695,7 @@ svg {
   font-family: var(--display);
   font-size: var(--step-2);
   font-weight: 500;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.016em;
   line-height: 1.02;
   font-variant-numeric: tabular-nums;
 }
@@ -935,7 +982,7 @@ tbody tr:last-child > * {
   font-size: clamp(1.75rem, 3.1vw, 2.9rem);
   font-weight: 600;
   line-height: 1.04;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.016em;
   max-width: 20ch;
   text-wrap: balance;
   color: #fff;
@@ -979,19 +1026,18 @@ tbody tr:last-child > * {
   color: #fff;
 }
 
-/* Spans the card edge to edge. The negative inline margins cancel the card
-   padding; nothing is cropped vertically — the descender of the "p" has to
-   clear the card's bottom edge. */
+/* Sits on the card's own text edge like every other row, at a size that
+   reads as a mark without dominating the card. Nothing is cropped and
+   nothing bleeds past the padding. */
 .footer-wordmark {
   font-family: var(--display);
   font-weight: 600;
-  font-size: min(14.4vw, 11.9rem);
-  line-height: 0.9;
+  font-size: clamp(2rem, 7.4vw, 5.6rem);
+  line-height: 1;
   letter-spacing: -0.045em;
-  text-align: center;
+  text-align: left;
   white-space: nowrap;
   color: #fff;
-  margin-inline: calc(clamp(24px, 2.4vw, 34px) * -1);
   user-select: none;
 }
 
@@ -1028,7 +1074,7 @@ tbody tr:last-child > * {
   font-size: min(var(--step-4), 14vh);
   font-weight: 500;
   line-height: 0.98;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.018em;
   text-wrap: balance;
   max-width: 16ch;
 }
@@ -1071,7 +1117,7 @@ tbody tr:last-child > * {
   font-size: clamp(1.3rem, 1.9vw, 1.85rem);
   font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.014em;
 }
 
 .hero__stat-label {
@@ -1106,7 +1152,7 @@ tbody tr:last-child > * {
   font-size: var(--step-3);
   font-weight: 500;
   line-height: 1.02;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.018em;
   text-wrap: balance;
   max-width: 17ch;
 }
@@ -1183,6 +1229,11 @@ tbody tr:last-child > * {
     justify-content: center;
     text-align: center;
     gap: 8px 18px;
+  }
+
+  /* Meta and nav centre here, so the mark centres with them. */
+  .footer-wordmark {
+    text-align: center;
   }
 
   /* One column, actions full width rather than at an arbitrary intrinsic
