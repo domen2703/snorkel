@@ -27,9 +27,11 @@
     : "media/frames/ezgif-frame-";
 
   var HERO_SRC = PORTRAIT ? "media/phone/hero.mp4" : "media/hero.mp4";
+  var FOOTER_SRC = PORTRAIT ? "media/phone/footer.mp4" : "media/footer.mp4";
 
   var stage = document.querySelector(".stage");
   var video = document.getElementById("stage-video");
+  var footerVideo = document.getElementById("stage-footer-video");
   var canvas = document.getElementById("stage-canvas");
 
   if (!stage || !canvas) return;
@@ -61,7 +63,6 @@
   var images = new Array(COUNT);
   var ready = new Array(COUNT);
   var currentIndex = -1;
-  var inDive = false;
 
   function src(num) {
     var s = String(num);
@@ -158,26 +159,57 @@
     return v < lo ? lo : v > hi ? hi : v;
   }
 
+  /* The footer clip is 5 MB and only ever seen at the very bottom, so it is
+     not fetched until the reader is most of the way down. */
+  var footerArmed = false;
+  function armFooter() {
+    if (footerArmed || !footerVideo) return;
+    footerArmed = true;
+    footerVideo.src = FOOTER_SRC;
+  }
+
+  /* hero | scrub | footer — exclusive, and each transition is a cut rather
+     than a blend because the boundary frames are shared: the hero clip's
+     first frame is sequence frame 1, and the footer clip's is frame 219. */
+  var mode = "";
+  function setMode(next) {
+    if (next === mode) return;
+    mode = next;
+    stage.classList.toggle("is-scrubbing", next === "scrub");
+    stage.classList.toggle("is-footer", next === "footer");
+
+    if (video && !reduced) {
+      if (next === "hero") video.play().catch(function () {});
+      else video.pause();
+    }
+    if (footerVideo && !reduced) {
+      if (next === "footer") {
+        footerVideo.play().catch(function () {});
+      } else {
+        footerVideo.pause();
+        /* Back to the top of the clip so the next arrival starts on the
+           frame the sequence just ended on, not wherever it left off. */
+        if (footerArmed) footerVideo.currentTime = 0;
+      }
+    }
+  }
+
   /* Synchronous and idempotent: safe to call from anywhere. showFrame() and
-     the class toggle are no-ops when nothing has actually changed. */
+     setMode() are no-ops when nothing has actually changed. */
   function render() {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    var progress = clamp(y / scrubLength(), 0, 1);
+    var len = scrubLength();
+    var progress = clamp(y / len, 0, 1);
 
     showFrame(Math.round(progress * (COUNT - 1)));
 
-    /* Above the fold the looping video plays; the moment the page moves we
-       hand over to the canvas. Frame 1 matches the video, so it lines up. */
-    var wantDive = y > 0;
-    if (wantDive !== inDive) {
-      inDive = wantDive;
-      stage.classList.toggle("is-scrubbing", inDive);
-      if (video && !reduced) {
-        if (inDive) video.pause();
-        else video.play().catch(function () {});
-      }
-    }
+    if (progress > 0.8) armFooter();
 
+    /* A 2px tolerance: browsers report fractional scroll offsets, and some
+       never quite reach scrollHeight - innerHeight exactly. */
+    if (y >= len - 2) setMode("footer");
+    else if (y > 0) setMode("scrub");
+    else setMode("hero");
   }
 
   /* Coalesce scroll bursts into one paint per frame. */
@@ -216,6 +248,15 @@
     }
   });
 
+  if (footerVideo && !reduced) {
+    /* The source is attached only once the reader is near the bottom, so the
+       first play() almost always lands before the clip is decodable. Retry
+       when it is, provided we are still down there. */
+    footerVideo.addEventListener("canplay", function () {
+      if (mode === "footer") footerVideo.play().catch(function () {});
+    });
+  }
+
   if (video) {
     if (reduced) {
       video.removeAttribute("autoplay");
@@ -223,7 +264,7 @@
     } else {
       // Autoplay can be refused until the video is ready; retry once it is.
       video.addEventListener("canplay", function () {
-        if (!inDive) video.play().catch(function () {});
+        if (mode === "hero") video.play().catch(function () {});
       });
     }
   }

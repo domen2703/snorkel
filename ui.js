@@ -12,14 +12,13 @@
   /* Groups of siblings that should arrive in sequence. Each entry is a
      container selector and the children inside it that get staggered. */
   var GROUPS = [
-    /* Document order gives the cascade: label, chips, fact card, headline,
-       action, then the supporting note. */
+    /* Document order gives the cascade: label, headline, note, actions,
+       then the foot rule. */
     [
       ".hero",
-      ":scope > .hero__top .hero__intro > *," +
-        ":scope > .hero__top > .hero__aside," +
-        ":scope > .hero__bottom > .hero__lead > *," +
-        ":scope > .hero__bottom > .hero__note"
+      ":scope > .hero__eyebrow," +
+        ":scope > .hero__main > *," +
+        ":scope > .hero__foot"
     ],
     [".page-head", ":scope > *"],
     [".section", ":scope > .section-head, :scope > .card-grid > *, :scope > .card"],

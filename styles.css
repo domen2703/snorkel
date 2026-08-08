@@ -153,11 +153,11 @@ svg {
    The descendant halves exclude buttons, which carry their own colour, and
    are written with :not(...) rather than `*` so they outrank the single-class
    rules (.lede, .eyebrow) that would otherwise win on source order. */
-.hero__intro,
-.hero__intro :not(.btn, .btn *),
-.hero__lead,
-.hero__lead :not(.btn, .btn *),
-.hero__note,
+.hero__eyebrow,
+.hero__main,
+.hero__main :not(.btn, .btn *),
+.hero__foot,
+.hero__foot :not(.btn, .btn *),
 .page-head,
 .page-head :not(.btn, .btn *),
 .section-head,
@@ -184,8 +184,7 @@ svg {
 }
 
 /* The hero arrives on load rather than on scroll, so it starts lower. */
-.hero__lead > [data-reveal],
-.hero__intro > [data-reveal] {
+.hero__main > [data-reveal] {
   transform: translateY(28px);
 }
 
@@ -213,11 +212,26 @@ svg {
   opacity: 0;
 }
 
-.stage.is-scrubbing .stage__video {
+.stage__video--footer {
+  opacity: 0;
+}
+
+/* Three exclusive states: hero video at the top, scrubbed frames in
+   between, footer video once the page bottoms out. */
+.stage.is-scrubbing .stage__video,
+.stage.is-footer .stage__video {
   opacity: 0;
 }
 
 .stage.is-scrubbing .stage__canvas {
+  opacity: 1;
+}
+
+.stage.is-footer .stage__canvas {
+  opacity: 0;
+}
+
+.stage.is-footer .stage__video--footer {
   opacity: 1;
 }
 
@@ -897,7 +911,8 @@ tbody tr:last-child > * {
   display: grid;
   grid-template-rows: 1fr auto auto auto;
   gap: clamp(14px, 1.6vw, 22px);
-  padding: clamp(24px, 2.8vw, 38px) clamp(24px, 2.4vw, 34px) 0;
+  padding: clamp(24px, 2.8vw, 38px) clamp(24px, 2.4vw, 34px)
+    clamp(14px, 1.6vw, 22px);
   border-radius: var(--r-card);
   background: var(--glass);
   backdrop-filter: var(--blur-lg);
@@ -964,94 +979,58 @@ tbody tr:last-child > * {
   color: #fff;
 }
 
-/* Spans the card edge to edge and is cropped by the card's own overflow.
-   The negative inline margins cancel the card padding; the negative bottom
-   margin is what pulls the baseline past the edge. */
+/* Spans the card edge to edge. The negative inline margins cancel the card
+   padding; nothing is cropped vertically — the descender of the "p" has to
+   clear the card's bottom edge. */
 .footer-wordmark {
   font-family: var(--display);
   font-weight: 600;
   font-size: min(14.4vw, 11.9rem);
-  line-height: 0.62;
+  line-height: 0.9;
   letter-spacing: -0.045em;
   text-align: center;
   white-space: nowrap;
   color: #fff;
   margin-inline: calc(clamp(24px, 2.4vw, 34px) * -1);
-  margin-bottom: -0.13em;
   user-select: none;
 }
 
 /* ================================================================== hero */
 
-/* Reference layout: label and chips top-left, a compact fact card top-right,
-   the headline and its action bottom-left, supporting copy bottom-right. */
+/* Three bands over the full viewport: label at the top, the statement and
+   its actions on the optical centre line, a measured foot rule at the base.
+   The earlier four-corner arrangement scattered attention and left a hole
+   through the middle of the frame. */
 .hero {
   min-height: 100svh;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 28px;
-  padding-block: calc(var(--header-h) + 28px) clamp(28px, 4vh, 48px);
+  padding-block: calc(var(--header-h) + 22px) clamp(22px, 3.4vh, 40px);
 }
 
-.hero__top {
-  display: grid;
-  gap: 24px;
-  align-items: start;
+.hero__eyebrow {
+  align-self: start;
+  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.6);
 }
 
-@media (min-width: 900px) {
-  .hero__top {
-    grid-template-columns: 1fr auto;
-  }
-}
-
-.hero__intro {
-  display: grid;
-  gap: 14px;
-  justify-items: start;
-  align-content: start;
-}
-
-.hero__aside {
-  width: min(320px, 100%);
-  justify-self: start;
-  gap: 12px;
-}
-
-@media (min-width: 900px) {
-  .hero__aside {
-    justify-self: end;
-  }
-}
-
-.hero__bottom {
-  display: grid;
-  gap: 28px;
-  align-items: end;
-}
-
-@media (min-width: 900px) {
-  .hero__bottom {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: clamp(32px, 5vw, 72px);
-  }
-}
-
-.hero__lead {
+.hero__main {
+  align-self: center;
   display: grid;
   justify-items: start;
-  gap: clamp(22px, 3vh, 34px);
-  text-shadow: 0 1px 26px rgba(0, 0, 0, 0.55);
+  gap: clamp(18px, 2.4vh, 28px);
+  max-width: 56rem;
+  text-shadow: 0 1px 28px rgba(0, 0, 0, 0.55);
 }
 
 .hero__title {
   font-family: var(--display);
-  font-size: min(var(--step-4), 13vh);
+  font-size: min(var(--step-4), 14vh);
   font-weight: 500;
-  line-height: 1;
+  line-height: 0.98;
   letter-spacing: -0.03em;
   text-wrap: balance;
-  max-width: 15ch;
+  max-width: 16ch;
 }
 
 .hero__title span {
@@ -1060,15 +1039,56 @@ tbody tr:last-child > * {
 
 .hero__note {
   color: #fff;
-  max-width: 40ch;
+  font-size: var(--step-1);
+  font-weight: 300;
+  line-height: 1.5;
+  max-width: 44ch;
   text-wrap: pretty;
-  text-shadow: 0 1px 22px rgba(0, 0, 0, 0.55);
 }
 
-@media (min-width: 900px) {
-  .hero__note {
-    padding-bottom: 6px; /* optical: sits on the button's baseline, not its box */
-  }
+/* A hairline foot rule carrying the numbers — structure without a card. */
+.hero__foot {
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding-top: clamp(16px, 2vh, 24px);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.6);
+}
+
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(28px, 4.5vw, 68px);
+}
+
+.hero__stat-num {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 1.9vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+}
+
+.hero__stat-label {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.hero__cue {
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* Page headers on the inner pages, same alignment language as the hero. */
@@ -1113,7 +1133,9 @@ tbody tr:last-child > * {
 
 @media (max-width: 620px) {
   :root {
-    --header-h: 72px;
+    /* The header stacks into two rows here — brand over pill — so this is
+       measured against the real stacked height, not the single-row one. */
+    --header-h: 112px;
   }
 
   .site-header {
@@ -1163,24 +1185,30 @@ tbody tr:last-child > * {
     gap: 8px 18px;
   }
 
-  /* One column, and the action goes full width rather than sitting at an
-     arbitrary intrinsic width next to nothing. */
-  .hero {
-    gap: 22px;
-  }
-
+  /* One column, actions full width rather than at an arbitrary intrinsic
+     width, and the foot rule stacks instead of straddling the gutter. */
   .hero__title {
-    font-size: min(var(--step-4), 13vh, 11.4vw);
+    font-size: min(var(--step-4), 14vh, 11.4vw);
   }
 
-  .hero__aside {
-    width: 100%;
-  }
-
-  .hero__lead .btn,
-  .hero__lead .btn-row {
+  .hero__main .btn-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
     width: 100%;
     max-width: 22rem;
+  }
+
+  .hero__main .btn {
+    width: 100%;
+  }
+
+  .hero__foot {
+    gap: 16px;
+  }
+
+  .hero__cue {
+    display: none;
   }
 }
 
@@ -1190,8 +1218,7 @@ tbody tr:last-child > * {
     padding-block: calc(var(--header-h) + 10px) 20px;
   }
 
-  .hero__note,
-  .hero__aside {
+  .hero__note {
     display: none;
   }
 }
