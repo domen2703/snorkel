@@ -43,10 +43,12 @@
   --r-chip: 9px;
   --r-pill: 999px;
 
-  /* Hover motion: ease-in-out, as requested. */
+  /* Hover motion: ease-in-out, as requested. The press uses a stronger
+     ease-out so the button answers the finger immediately. */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --dur: 280ms;
-  --dur-fast: 130ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur: 240ms;
+  --dur-fast: 140ms;
 
   --container: 1320px;
   --gutter: clamp(20px, 4.5vw, 56px);
@@ -62,6 +64,8 @@
   --sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
   /* Tighter optical cut of the same neo-grotesque, for display sizes only. */
+  --nav-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 60 30'%3E%3Crect width='60' height='30' rx='5' fill='%23000'/%3E%3C/svg%3E");
+
   --display: "Inter Tight", "Inter", ui-sans-serif, -apple-system, sans-serif;
 }
 
@@ -197,7 +201,8 @@ svg {
   background: #05080a;
 }
 
-.stage__video {
+.stage__video,
+.stage__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -208,7 +213,8 @@ svg {
 /* Every hand-off is a hard cut: the clips share their boundary frames, so
    there is nothing to blend. */
 .stage__video--scroll,
-.stage__video--footer {
+.stage__video--footer,
+.stage__canvas {
   opacity: 0;
 }
 
@@ -219,7 +225,8 @@ svg {
   opacity: 0;
 }
 
-.stage.is-scrubbing .stage__video--scroll {
+.stage.is-scrubbing .stage__video--scroll,
+.stage.is-scrubbing .stage__canvas {
   opacity: 1;
 }
 
@@ -304,7 +311,7 @@ svg {
 .section-title {
   font-family: var(--display);
   font-size: var(--step-3);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.03;
   letter-spacing: -0.016em;
   text-wrap: balance;
@@ -351,48 +358,94 @@ svg {
   justify-self: end;
 }
 
-/* The floating pill — near-clear chrome with content passing beneath it. */
+/* The floating pill. The bar itself only blurs the footage; the white is a
+   masked sheet on top of it, so the hole punched for the active link reads
+   as a clear cut-out onto the blurred video rather than a grey chip. */
+@property --ind-x {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
+}
+
+@property --ind-w {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
+}
+
 .nav-pill {
+  position: relative;
   justify-self: center;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 7px 10px;
-  border-radius: var(--r-pill);
-  background: var(--glass);
-  backdrop-filter: var(--blur-lg);
-  -webkit-backdrop-filter: var(--blur-lg);
-  border: 1px solid var(--edge);
-  border-top-color: var(--edge-top);
-  box-shadow: var(--shadow-card), var(--sheen);
+  gap: 2px;
+  padding: 4px 5px;
+  border-radius: 13px;
+  background: transparent;
+  backdrop-filter: var(--blur-light);
+  -webkit-backdrop-filter: var(--blur-light);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  --ind-x: 0px;
+  --ind-w: 0px;
+  transition:
+    --ind-x 380ms var(--ease-out),
+    --ind-w 380ms var(--ease-out);
+}
+
+/* Two mask layers: the full sheet, minus the indicator rect. The rect is an
+   SVG so its corners stay rounded; excluding it leaves a real hole. */
+.nav-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 14, 18, 0.34);
+  pointer-events: none;
+}
+
+.nav-pill__sheet {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 0 0), var(--nav-hole);
+  mask-image: linear-gradient(#000 0 0), var(--nav-hole);
+  -webkit-mask-size: 100% 100%, var(--ind-w) calc(100% - 8px);
+  mask-size: 100% 100%, var(--ind-w) calc(100% - 8px);
+  -webkit-mask-position: 0 0, var(--ind-x) center;
+  mask-position: 0 0, var(--ind-x) center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 
 .nav-pill a {
-  padding: 7px 16px;
+  position: relative;
+  z-index: 2;
+  padding: 7px 14px;
   border-radius: var(--r-pill);
-  font-size: 0.9rem;
-  color: var(--fg-soft);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: rgba(10, 15, 18, 0.66);
   white-space: nowrap;
   transition:
     color var(--dur) var(--ease),
     background-color var(--dur) var(--ease);
 }
 
-.nav-pill a:hover {
-  color: var(--fg);
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.nav-pill a[aria-current="page"] {
-  color: var(--fg);
-  background: rgba(255, 255, 255, 0.18);
+/* The link the indicator is under sits on blurred footage, not on white. */
+.nav-pill a.is-lit {
+  color: #fff;
 }
 
 .nav-pill .dot {
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.38);
+  background: rgba(10, 15, 18, 0.28);
   flex: none;
 }
 
@@ -407,7 +460,7 @@ svg {
   font-size: 0.94rem;
   font-weight: 500;
   letter-spacing: 0;
-  padding: 14px 26px;
+  padding: 11px 20px;
   border-radius: var(--r-btn);
   border: 1px solid transparent;
   cursor: pointer;
@@ -420,14 +473,17 @@ svg {
     transform var(--dur) var(--ease);
 }
 
-.btn:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    transform: translateY(-2px);
+  }
 }
 
 /* Feedback on press, not on release. */
 .btn:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
   transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
 }
 
 /* Light button: translucent white over its own blur, so the footage still
@@ -463,9 +519,23 @@ svg {
   box-shadow: var(--shadow-lift), var(--sheen-hover);
 }
 
+/* Matches the white nav pill beside it. */
+.btn--light {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: var(--blur-light);
+  -webkit-backdrop-filter: var(--blur-light);
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.btn--light:hover {
+  background: #fff;
+}
+
 .btn--sm {
-  padding: 10px 18px;
-  font-size: 0.86rem;
+  padding: 8px 15px;
+  font-size: 0.85rem;
 }
 
 /* A highlight that travels slowly around the border. The angle has to be a
@@ -584,8 +654,8 @@ svg {
 .card__title {
   font-family: var(--display);
   font-size: var(--step-2);
-  font-weight: 500;
-  letter-spacing: -0.014em;
+  font-weight: 450;
+  letter-spacing: -0.012em;
   line-height: 1.06;
 }
 
@@ -694,8 +764,8 @@ svg {
 .stat__num {
   font-family: var(--display);
   font-size: var(--step-2);
-  font-weight: 500;
-  letter-spacing: -0.016em;
+  font-weight: 450;
+  letter-spacing: -0.014em;
   line-height: 1.02;
   font-variant-numeric: tabular-nums;
 }
@@ -980,7 +1050,7 @@ tbody tr:last-child > * {
 .footer-headline {
   font-family: var(--display);
   font-size: clamp(1.75rem, 3.1vw, 2.9rem);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.016em;
   max-width: 20ch;
@@ -1031,10 +1101,12 @@ tbody tr:last-child > * {
    nothing bleeds past the padding. */
 .footer-wordmark {
   font-family: var(--display);
-  font-weight: 600;
-  font-size: clamp(2rem, 7.4vw, 5.6rem);
+  font-weight: 500;
+  /* Fills the card's text column, so it starts and ends on the same edges
+     as the meta and nav rows above it. */
+  font-size: min(12.9vw, 10.9rem);
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.024em;
   text-align: left;
   white-space: nowrap;
   color: #fff;
@@ -1071,12 +1143,13 @@ tbody tr:last-child > * {
 
 .hero__title {
   font-family: var(--display);
-  font-size: min(var(--step-4), 14vh);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-  max-width: 16ch;
+  /* Three words on one line at every width: sized by viewport, never wrapped. */
+  font-size: min(12.8vw, 11rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  max-width: none;
 }
 
 .hero__title span {
@@ -1115,9 +1188,9 @@ tbody tr:last-child > * {
   display: block;
   font-family: var(--display);
   font-size: clamp(1.3rem, 1.9vw, 1.85rem);
-  font-weight: 500;
+  font-weight: 450;
   line-height: 1.1;
-  letter-spacing: -0.014em;
+  letter-spacing: -0.012em;
 }
 
 .hero__stat-label {
@@ -1150,7 +1223,7 @@ tbody tr:last-child > * {
 .page-head__title {
   font-family: var(--display);
   font-size: var(--step-3);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.018em;
   text-wrap: balance;
@@ -1213,11 +1286,13 @@ tbody tr:last-child > * {
   /* The card clips its overflow so the wordmark can run off the bottom edge,
      which means these rows must wrap rather than run wide — otherwise the
      clip silently eats the end of the address and the phone number. */
+  /* The whole footer info block reads left, matching every other section
+     on the page — the centred CTA band above it is the only exception. */
   .footer-meta {
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     white-space: normal;
-    text-align: center;
+    text-align: left;
     gap: 4px 14px;
   }
 
@@ -1226,14 +1301,13 @@ tbody tr:last-child > * {
   }
 
   .footer-nav {
-    justify-content: center;
-    text-align: center;
+    justify-content: flex-start;
+    text-align: left;
     gap: 8px 18px;
   }
 
-  /* Meta and nav centre here, so the mark centres with them. */
   .footer-wordmark {
-    text-align: center;
+    font-size: min(11.4vw, 10.9rem);
   }
 
   /* One column, actions full width rather than at an arbitrary intrinsic

@@ -9,6 +9,61 @@
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ------------------------------------------------- nav indicator ---- */
+
+  /* The cut-out tracks the link nearest the cursor rather than the one being
+     hovered, so it commits early and never stalls in the gaps between links.
+     It only moves for a real pointer — on touch there is no cursor to
+     follow, and the indicator just marks the current page. */
+  (function navIndicator() {
+    var pill = document.querySelector(".nav-pill");
+    if (!pill) return;
+
+    var links = Array.prototype.slice.call(pill.querySelectorAll("a"));
+    if (!links.length) return;
+
+    var current =
+      pill.querySelector('a[aria-current="page"]') || links[0];
+
+    function moveTo(link) {
+      var p = pill.getBoundingClientRect();
+      var r = link.getBoundingClientRect();
+      pill.style.setProperty("--ind-x", Math.round(r.left - p.left) + "px");
+      pill.style.setProperty("--ind-w", Math.round(r.width) + "px");
+      links.forEach(function (a) {
+        a.classList.toggle("is-lit", a === link);
+      });
+    }
+
+    function nearest(clientX) {
+      var best = links[0];
+      var bestDist = Infinity;
+      links.forEach(function (a) {
+        var r = a.getBoundingClientRect();
+        var d = Math.abs(clientX - (r.left + r.width / 2));
+        if (d < bestDist) {
+          bestDist = d;
+          best = a;
+        }
+      });
+      return best;
+    }
+
+    moveTo(current);
+    window.addEventListener("resize", function () {
+      moveTo(pill.querySelector("a.is-lit") || current);
+    });
+
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      pill.addEventListener("pointermove", function (e) {
+        moveTo(nearest(e.clientX));
+      });
+      pill.addEventListener("pointerleave", function () {
+        moveTo(current);
+      });
+    }
+  })();
+
   /* Groups of siblings that should arrive in sequence. Each entry is a
      container selector and the children inside it that get staggered. */
   var GROUPS = [
