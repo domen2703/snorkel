@@ -124,7 +124,7 @@
     };
 
     /* Hand over to the footer clip once the descent has a working head start,
-       not once it is finished. The full sequence is 219 files and about seven
+       not once it is finished. The full sequence is 219 files and about nine
        megabytes; waiting for the last one meant that on a phone the footer
        clip — five more megabytes — only began downloading around the time the
        reader was already near the bottom, and the stage held the descent's
