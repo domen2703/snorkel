@@ -397,7 +397,11 @@ svg {
   margin-inline: auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  /* Stretch, not centre, so the button can take the pill's height from the
+     row rather than from a number copied out of the pill's arithmetic. The
+     pill is the tallest thing here, so it still sets the height; everything
+     else just grows to meet it, and it stays matched if either ever moves. */
+  align-items: stretch;
   gap: 16px;
 }
 
@@ -407,6 +411,11 @@ svg {
 
 .brand {
   justify-self: start;
+  /* Its own flex box now that the row stretches, or the wordmark would sit
+     at the top of a pill-height cell instead of on its centre line. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62em;
   font-size: 1.02rem;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -415,8 +424,26 @@ svg {
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
 }
 
+/* The mark is painted, not embedded: masking it means it inherits the
+   wordmark's colour, so it stays a single object with the type instead of a
+   black glyph that has to be re-exported every time the header changes. */
+.brand__mark {
+  flex: none;
+  /* Sized against the cap height beside it rather than the font size, so the
+     mark reads as the same weight as the letters at every step of the type
+     scale. */
+  height: 0.92em;
+  aspect-ratio: 1190.56 / 681.33;
+  background: currentColor;
+  -webkit-mask: url("media/logo.svg") no-repeat center / contain;
+  mask: url("media/logo.svg") no-repeat center / contain;
+  /* text-shadow does not reach a masked box; this is the same shadow. */
+  filter: drop-shadow(0 1px 12px rgba(0, 0, 0, 0.5));
+}
+
 .header-aside {
   justify-self: end;
+  display: flex;
 }
 
 /* The floating pill. The bar itself only blurs the footage; the white is a
@@ -668,9 +695,21 @@ svg {
   box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
+/* Only ever the header button. Its height comes from the header row, which
+   the nav pill sets, so the vertical padding is just a floor — the wider
+   inline padding is what keeps a pill-height button from reading as a tall
+   narrow chip. */
 .btn--sm {
-  padding: 8px 15px;
+  padding: 8px 19px;
   font-size: 0.85rem;
+}
+
+/* The pill and the button are one piece of floating chrome, so the button
+   borrows the pill's corner instead of the in-page one. Overriding the
+   variable rather than border-radius carries the two mask layers inside
+   .btn--white along with it — they derive their corner from the same place. */
+.header-aside .btn {
+  --r-btn: var(--nav-r);
 }
 
 .btn-row {
@@ -1586,4 +1625,38 @@ tbody tr:last-child > * {
   .footer-nav a {
     --tap: 32px;
   }
+}
+
+/* ======================================================== smooth scroll */
+
+/* Lenis' own stylesheet, inlined rather than pulled as a second request —
+   it is six rules, and they are render-blocking ones. From lenis@1.3.23
+   dist/lenis.css; re-check it against the CDN if that version is bumped.
+   The class hooks are added to <html> by the library itself. */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
 }
