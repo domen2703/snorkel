@@ -84,21 +84,12 @@
   --nav-pad-x: 5px;
   --nav-hole-r: calc(var(--nav-r) - var(--nav-bw) - var(--nav-pad-y));
 
-  /* The link box inside the pill, named because the pill's height is derived
-     from it below rather than left to fall out of the content. */
+  /* The link box inside the pill. Named so the small-screen block can move
+     the pill's height by changing these two rather than restating the rule
+     that reads them. */
   --nav-link-pad-y: 7px;
   --nav-link-fs: 0.88rem;
   --nav-link-line: 1.6;
-
-  /* The height of the floating chrome, which is the pill's height written as
-     the arithmetic it is: its border, its padding, and the link box inside.
-     The mark takes its size from this. The header button gets there another
-     way — it stretches to the row — but both end up at the same number, and
-     they stay locked to the pill if any term here moves. */
-  --chrome-h: calc(
-    var(--nav-bw) * 2 + var(--nav-pad-y) * 2 + var(--nav-link-pad-y) * 2 +
-      var(--nav-link-fs) * var(--nav-link-line)
-  );
 
   /* Static fallback for the cut-out, replaced by ui.js with one whose corner
      is measured from the pill as rendered. Two things matter in this shape.
@@ -208,8 +199,6 @@ svg {
 .hero__eyebrow,
 .hero__main,
 .hero__main :not(.btn, .btn *),
-.hero__foot,
-.hero__foot :not(.btn, .btn *),
 .page-head,
 .page-head :not(.btn, .btn *),
 .section-head,
@@ -223,7 +212,6 @@ svg {
    the same amount the eye spreads them apart at that size. Each component
    below carries its own pair. */
 .hero__title,
-.hero__stat-num,
 .page-head__title,
 .section-title,
 .card__title,
@@ -425,31 +413,59 @@ svg {
   pointer-events: auto;
 }
 
-/* The mark alone carries the name here — the accessible name is on the link,
-   since there is no longer any text to read. */
 .brand {
   justify-self: start;
+  /* Its own flex box now that the row stretches, or the lockup would sit at
+     the top of a pill-height cell instead of on its centre line. */
   display: inline-flex;
   align-items: center;
+  gap: 0.6em;
+  font-size: 1.02rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
 }
 
 /* Painted, not embedded: masking it means the mark takes its colour from the
-   header rather than being a fixed-colour glyph that has to be re-exported
-   whenever the header changes. */
+   wordmark beside it rather than being a fixed-colour glyph that has to be
+   re-exported whenever the header changes. */
 .brand__mark {
   flex: none;
-  /* Set against the pill's height rather than a number of its own. Held under
-     the full height on purpose: the mark is open — two thin ribbons with air
-     between them and a wide 1.75:1 box — so at the pill's exact height it
-     out-measures it. This is the height at which the two read as equals. */
-  height: calc(var(--chrome-h) * 0.78);
+  /* Set just above the cap height of the word beside it, not against the line
+     box. The mark is a solid shape where the letters are strokes, so matching
+     their full height would give it more ink than any letter and read as the
+     larger object — a shade over the caps is where the two sit as one word. */
+  height: 0.78em;
   aspect-ratio: 1190.56 / 681.33;
   background: currentColor;
   -webkit-mask: url("media/logo.svg") no-repeat center / contain;
   mask: url("media/logo.svg") no-repeat center / contain;
-  /* The shadow the wordmark used to carry, which text-shadow cannot give a
-     masked box. */
+  /* text-shadow does not reach a masked box; this is the same shadow. */
   filter: drop-shadow(0 1px 12px rgba(0, 0, 0, 0.5));
+}
+
+/* One turn on hover. A keyframe rather than a transition on purpose: a
+   transition to 360° has to unwind the same 360° when the pointer leaves,
+   which reads as a mistake, where an animation ends where it started and
+   simply stops being applied.
+
+   Only where there is a real pointer — a touch device fires hover on tap, so
+   the mark would spin every time a thumb went near the home link. */
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover .brand__mark {
+    animation: brand-spin 600ms var(--ease);
+  }
+}
+
+@keyframes brand-spin {
+  from {
+    transform: rotate(0turn);
+  }
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .header-aside {
@@ -541,8 +557,8 @@ svg {
 .nav-pill a {
   position: relative;
   z-index: 2;
-  /* Read from the variables, not written here, because --chrome-h is the sum
-     of them — the mark and the header button are sized off that. */
+  /* Read from the variables, not written here, so the small-screen block can
+     resize the pill without restating this rule. */
   padding: var(--nav-link-pad-y) 14px;
   /* The same corner as the cut-out behind it, so a focus ring traces the chip
      the link actually occupies rather than a pill shape nothing else uses. */
@@ -1281,7 +1297,9 @@ tbody tr:last-child > * {
 .hero {
   min-height: 100svh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* Label, then everything else. The second row takes the rest of the screen
+     and the block inside it centres in what is left. */
+  grid-template-rows: auto 1fr;
   gap: 28px;
   padding-block: calc(var(--header-h) + 22px) clamp(22px, 3.4vh, 40px);
 }
@@ -1338,49 +1356,6 @@ tbody tr:last-child > * {
 }
 
 /* A hairline foot rule carrying the numbers — structure without a card. */
-.hero__foot {
-  align-self: end;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px 32px;
-  padding-top: clamp(16px, 2vh, 24px);
-  border-top: 1px solid rgba(255, 255, 255, 0.24);
-  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.6);
-}
-
-.hero__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px clamp(28px, 4.5vw, 68px);
-}
-
-.hero__stat-num {
-  display: block;
-  font-size: clamp(1.3rem, 1.9vw, 1.85rem);
-  font-weight: 450;
-  line-height: 1.1;
-  letter-spacing: -0.012em;
-}
-
-.hero__stat-label {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--step--1);
-  font-weight: 500;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.hero__cue {
-  font-size: var(--step--1);
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 /* Page headers on the inner pages, same alignment language as the hero. */
 .page-head {
   padding-block: calc(var(--header-h) + clamp(40px, 8vw, 110px))
@@ -1439,11 +1414,12 @@ tbody tr:last-child > * {
 
   .brand {
     justify-self: center;
+    font-size: 0.94rem;
   }
 
-  /* Padding and the link box only — the cut-out's inset and corner, the
-     pill's height, and the mark sized against it all read from these, so
-     they follow without being restated. */
+  /* Padding and the link box only — the cut-out's inset and corner and the
+     pill's height all read from these, so they follow without being
+     restated. */
   :root {
     --nav-pad-y: 6px;
     --nav-pad-x: 8px;
@@ -1495,9 +1471,7 @@ tbody tr:last-child > * {
      an edge the eye has nothing to measure against — and the capped action
      stack read as pushed into the left corner rather than aligned to it. */
   .hero__eyebrow,
-  .hero__main,
-  .hero__foot,
-  .hero__stats {
+  .hero__main {
     text-align: center;
     justify-items: center;
     justify-content: center;
@@ -1527,7 +1501,7 @@ tbody tr:last-child > * {
   }
 
   /* One column, actions full width rather than at an arbitrary intrinsic
-     width, and the foot rule stacks instead of straddling the gutter. */
+     width. */
   .hero__main .btn-row {
     display: grid;
     grid-template-columns: 1fr;
@@ -1538,14 +1512,6 @@ tbody tr:last-child > * {
 
   .hero__main .btn {
     width: 100%;
-  }
-
-  .hero__foot {
-    gap: 16px;
-  }
-
-  .hero__cue {
-    display: none;
   }
 }
 
@@ -1610,6 +1576,12 @@ tbody tr:last-child > * {
   .btn:hover,
   .btn:active {
     transform: none;
+  }
+
+  /* Pure decoration, and the one piece of motion here that spins — the first
+     thing to go when someone has asked for less of it. */
+  .brand:hover .brand__mark {
+    animation: none;
   }
 }
 
