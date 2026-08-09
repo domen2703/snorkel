@@ -84,6 +84,22 @@
   --nav-pad-x: 5px;
   --nav-hole-r: calc(var(--nav-r) - var(--nav-bw) - var(--nav-pad-y));
 
+  /* The link box inside the pill, named because the pill's height is derived
+     from it below rather than left to fall out of the content. */
+  --nav-link-pad-y: 7px;
+  --nav-link-fs: 0.88rem;
+  --nav-link-line: 1.6;
+
+  /* The height of the floating chrome, which is the pill's height written as
+     the arithmetic it is: its border, its padding, and the link box inside.
+     The mark takes its size from this. The header button gets there another
+     way — it stretches to the row — but both end up at the same number, and
+     they stay locked to the pill if any term here moves. */
+  --chrome-h: calc(
+    var(--nav-bw) * 2 + var(--nav-pad-y) * 2 + var(--nav-link-pad-y) * 2 +
+      var(--nav-link-fs) * var(--nav-link-line)
+  );
+
   /* Static fallback for the cut-out, replaced by ui.js with one whose corner
      is measured from the pill as rendered. Two things matter in this shape.
      It has no viewBox, so nothing is scaled: a mask image without one maps
@@ -409,35 +425,30 @@ svg {
   pointer-events: auto;
 }
 
+/* The mark alone carries the name here — the accessible name is on the link,
+   since there is no longer any text to read. */
 .brand {
   justify-self: start;
-  /* Its own flex box now that the row stretches, or the wordmark would sit
-     at the top of a pill-height cell instead of on its centre line. */
   display: inline-flex;
   align-items: center;
-  gap: 0.62em;
-  font-size: 1.02rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
 }
 
-/* The mark is painted, not embedded: masking it means it inherits the
-   wordmark's colour, so it stays a single object with the type instead of a
-   black glyph that has to be re-exported every time the header changes. */
+/* Painted, not embedded: masking it means the mark takes its colour from the
+   header rather than being a fixed-colour glyph that has to be re-exported
+   whenever the header changes. */
 .brand__mark {
   flex: none;
-  /* Sized against the cap height beside it rather than the font size, so the
-     mark reads as the same weight as the letters at every step of the type
-     scale. */
-  height: 0.92em;
+  /* Set against the pill's height rather than a number of its own. Held under
+     the full height on purpose: the mark is open — two thin ribbons with air
+     between them and a wide 1.75:1 box — so at the pill's exact height it
+     out-measures it. This is the height at which the two read as equals. */
+  height: calc(var(--chrome-h) * 0.78);
   aspect-ratio: 1190.56 / 681.33;
   background: currentColor;
   -webkit-mask: url("media/logo.svg") no-repeat center / contain;
   mask: url("media/logo.svg") no-repeat center / contain;
-  /* text-shadow does not reach a masked box; this is the same shadow. */
+  /* The shadow the wordmark used to carry, which text-shadow cannot give a
+     masked box. */
   filter: drop-shadow(0 1px 12px rgba(0, 0, 0, 0.5));
 }
 
@@ -530,11 +541,14 @@ svg {
 .nav-pill a {
   position: relative;
   z-index: 2;
-  padding: 7px 14px;
+  /* Read from the variables, not written here, because --chrome-h is the sum
+     of them — the mark and the header button are sized off that. */
+  padding: var(--nav-link-pad-y) 14px;
   /* The same corner as the cut-out behind it, so a focus ring traces the chip
      the link actually occupies rather than a pill shape nothing else uses. */
   border-radius: var(--nav-hole-r);
-  font-size: 0.88rem;
+  font-size: var(--nav-link-fs);
+  line-height: var(--nav-link-line);
   font-weight: 500;
   color: rgba(10, 15, 18, 0.66);
   white-space: nowrap;
@@ -733,13 +747,18 @@ svg {
 /* ================================================================ cards */
 
 /* One vertical rhythm for every card, so text baselines line up across a
-   row regardless of what each card holds. */
+   row regardless of what each card holds.
+
+   The glass is deliberately lean. Every millimetre of card is a millimetre of
+   reef the reader cannot see, and the footage is the whole point of the page,
+   so the padding and the internal rhythm are set to the least that still
+   holds the content apart rather than to a comfortable default. */
 .card {
   position: relative;
   display: grid;
   align-content: start;
-  gap: 16px;
-  padding: clamp(24px, 2.4vw, 34px);
+  gap: 13px;
+  padding: clamp(18px, 1.7vw, 26px);
   border-radius: var(--r-card);
   background: var(--glass);
   backdrop-filter: var(--blur-lg);
@@ -766,19 +785,26 @@ svg {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 16px;
+  padding-bottom: 13px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.13);
 }
 
+/* A step down from the display scale the section headings use. At --step-2 a
+   card title competed with the section title above it for the same rung of
+   the hierarchy, and carried a third of the card's height to do it. */
 .card__title {
-  font-size: var(--step-2);
+  font-size: var(--step-1);
   font-weight: 450;
   letter-spacing: -0.012em;
-  line-height: 1.06;
+  line-height: 1.12;
 }
 
+/* Cards whose title is one of several peers in a row, rather than the thing
+   the card is about — weight, not size, holds it above the body. */
 .card__title--sm {
-  font-size: var(--step-1);
+  font-size: var(--step-0);
+  font-weight: 500;
+  letter-spacing: -0.004em;
 }
 
 .card__price {
@@ -1413,14 +1439,16 @@ tbody tr:last-child > * {
 
   .brand {
     justify-self: center;
-    font-size: 0.94rem;
   }
 
-  /* Padding only — the cut-out's inset and corner both read from this, so
+  /* Padding and the link box only — the cut-out's inset and corner, the
+     pill's height, and the mark sized against it all read from these, so
      they follow without being restated. */
   :root {
     --nav-pad-y: 6px;
     --nav-pad-x: 8px;
+    --nav-link-pad-y: 6px;
+    --nav-link-fs: 0.84rem;
   }
 
   .nav-pill {
@@ -1429,8 +1457,7 @@ tbody tr:last-child > * {
   }
 
   .nav-pill a {
-    padding: 6px 12px;
-    font-size: 0.84rem;
+    padding-inline: 12px;
   }
 
   /* The card clips its overflow so the wordmark can run off the bottom edge,
