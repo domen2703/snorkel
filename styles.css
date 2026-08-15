@@ -265,36 +265,40 @@ svg {
   object-fit: cover;
 }
 
-/* Every hand-off is a hard cut: the clips share their boundary frames, so
-   there is nothing to blend. */
-.stage__video--scroll,
-.stage__video--footer,
-.stage__canvas {
+/* Every hand-off is a dissolve. The descent is a separate render from the two
+   clips either side of it and sits a couple of pixels off them, so a cut puts
+   that seam on screen for a frame. Two hundred milliseconds is long enough to
+   swallow the seam and short enough that a fast scroll does not leave the
+   outgoing layer ghosting over a descent that has already moved on.
+
+   The three layers stack — hero at the bottom, the descent over it, the
+   footer clip over that — and only the arriving one ever animates. The layer
+   beneath stays fully opaque and is simply covered. Cross-fading both halves
+   at once would be the obvious way to write this and the wrong one: two
+   stacked layers at half opacity let a quarter of the stage's own near-black
+   background through, so every hand-off would dip dark in the middle. */
+.stage__canvas,
+.stage__video--footer {
   opacity: 0;
+  transition: opacity 200ms var(--ease);
 }
 
-/* Three exclusive states: hero video at the top, scrubbed frames in
-   between, footer video once the page bottoms out. */
-.stage.is-scrubbing .stage__video,
-.stage.is-footer .stage__video {
-  opacity: 0;
-}
+/* The descent covers the hero from the first scroll until the page is back at
+   the top — the bottom of the page included, where it is the opaque thing the
+   footer clip dissolves over and back off.
 
-.stage.is-scrubbing .stage__video--scroll,
-.stage.is-scrubbing .stage__canvas {
+   Gated on having painted: until then the canvas is a blank rectangle, and
+   handing the stage to it early is what flashed black on a cold load's first
+   scroll. The hero holds the stage in the meantime, because it is underneath
+   and never went anywhere. */
+.stage.is-scrub-ready.is-scrubbing .stage__canvas,
+.stage.is-scrub-ready.is-footer .stage__canvas {
   opacity: 1;
 }
 
-/* The footer clip only takes the stage once it holds a frame it can paint.
-   Reaching the bottom before it has one used to cut to an empty stage — a
-   black screen for the length of the download, every first visit. */
+/* The footer clip, likewise, only once it holds a frame it can paint —
+   otherwise bottoming out mid-download dissolved to an empty stage. */
 .stage.is-footer.is-footer-ready .stage__video--footer {
-  opacity: 1;
-}
-
-/* What stands in until then: the descent's last frame, held where it ended. */
-.stage.is-footer:not(.is-footer-ready) .stage__video--scroll,
-.stage.is-footer:not(.is-footer-ready) .stage__canvas {
   opacity: 1;
 }
 

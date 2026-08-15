@@ -13,15 +13,13 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="stage" aria-hidden="true">
-  <!-- Sources are assigned by dive.js from one orientation check, so the hero,
-       scroll and footer clips can never come from different cuts. It has to
-       happen in script: <source media> is ignored by iOS Safari, and iOS only
-       honours inline autoplay when muted/playsinline are set as properties
-       before the source is attached. -->
+  <!-- Sources are assigned by dive.js from one orientation check, so the two
+       clips and the descent between them can never come from different cuts.
+       It has to happen in script: <source media> is ignored by iOS Safari,
+       and iOS only honours inline autoplay when muted/playsinline are set as
+       properties before the source is attached. -->
   <video class="stage__video" id="stage-video"
          autoplay muted loop playsinline preload="auto"></video>
-  <video class="stage__video stage__video--scroll" id="stage-scroll-video"
-         muted playsinline preload="auto"></video>
   <canvas class="stage__canvas" id="stage-canvas"></canvas>
   <video class="stage__video stage__video--footer" id="stage-footer-video"
          muted loop playsinline preload="none"></video>
